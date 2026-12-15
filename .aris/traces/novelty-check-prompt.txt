@@ -1,0 +1,56 @@
+You are acting as an independent external reviewer auditing research novelty for a CVPR 2026 submission.
+
+=== CANDIDATE IDEAS UNDER AUDIT ===
+
+Rank 1 (Primary Candidate): VisPhys-Loop — Online 3D Visual-Physical Skill-Chain Feasibility & Interaction Verification for Autonomous Manipulation Recovery
+Core Claims:
+1. Pre-Execution Full-Chain 3D Visual-Physical Feasibility (V_pre): From noisy partial-view RGB-D point clouds (zero simulator GT, zero digital twin, zero offline per-task skill files), reconstructs object and articulated receptacle 3D geometry with occlusion uncertainty and uses a learned 3D point-cloud feasibility network + geometric swept-volume proxy to rank generic manipulation skill chains (e.g., Direct-Grasp-Place vs. Support-Mediated Topple-and-Regrasp vs. In-Hand Reorient vs. Clearance Detour) BEFORE the first grasp—preventing "graspable-but-unplaceable" jams (e.g., tall 14.5 cm bottle into 8.5 cm shallow drawer).
+2. Post-Execution 3D Co-Motion & Benign-Contact Disambiguation (V_post): Given pre-/post-action RGB-D point clouds and proprioceptive deltas, computes occlusion-robust 3D surface displacement residuals across target vs. distractor parts and classifies outcomes into 5 states: {VALID_PROGRESS, BENIGN_CONTACT_PROGRESS, EMPTY_GRASP_OR_SLIP, WRONG_PART_ACTUATION, GEOMETRIC_JAM}. Crucially, this separates controller-confounded "reached" empty grasps/wrong-part pulls from true progress, and separates controller-confounded "blocked" benign contact (e.g., drawer end-stop closure or support resting) from true geometric jams.
+3. Closed-Loop Coupling via Uncertainty-Aware Active Re-Observation & Revocable Belief: Links V_pre and V_post in a single online loop—high epistemic uncertainty triggers an extra wrist-camera glance, while V_post outcomes update the revocable manipulation belief state to continue on benign contact, re-ground on wrong-part motion, or switch skill chains (e.g., to topple-regrasp) on geometric jams.
+
+Rank 2 (Backup Candidate): ChainFeas-3D — Partial-View Swept-Volume Feasibility Prediction for Pre-Grasp Skill Reordering (D1-only subset).
+
+Verified MuJoCo 4.1.0 RGB-D Pilot Evidence (RTX 5060, 0 GT leakage):
+- Online RGB-D estimates bottle 0.145 x 0.0463 m (0.04 mm height error vs true 0.145 x 0.048 m) and drawer clearance 0.0801 m (vs true 0.085 m).
+- Pre-grasp check predicts upright margin -0.0648 m (infeasible) vs horizontal margin +0.0339 m (feasible). In physics: greedy upright grasps cleanly (z=0.1799 m) but jams at insertion (drawer_q=0.175 m, failed), whereas pre-checked topple + horizontal regrasp inserts and closes cleanly (drawer_q=-0.0007 m, succeeded).
+- Post-action check: clean_grasp_lift (reached, disp=0.0759 m) vs offset_empty_grasp (reached, disp=0.0025 m — 30.4x smaller) vs wrong_drawer_pull (target disp=0.0018 m, distractor disp=0.0555 m) vs benign_contact_drawer_close (blocked/contact at end-stop, yet target disp=0.1545-0.1620 m).
+
+=== CLOSEST EXISTING PAPERS (2021-2026) ===
+- Rehearse, Then Act (Choi et al., Dec 2026, arXiv:2612.12095): Uses a full digital-twin physics simulator rollout to verify long-horizon constraints and repair plans.
+- HexaShell (Gao et al., Oct 2026, arXiv:2610.23479): Thin VLM coding harness; strong LIBERO-PRO performance depends on offline human-reviewed per-task skill guides mined across multiple exploration seeds.
+- RoboSkill (Xie et al., Sep 2026, arXiv:2609.37810) & Skill2Real (He et al., Oct 2026, arXiv:2610.02788): Multi-episode skill consolidation / Proposer-Verifier-Governor sim-to-real transfer rather than zero-prior single-episode online RGB-D feasibility + 5-way co-motion verification.
+- ReKep (Huang et al., 2024, arXiv:2409.01652) & VoxPoser (Huang et al., 2023, arXiv:2307.05973): Keypoint/3D-value-map optimization without pre-grasp full-chain clearance reorientation (e.g., topple-regrasp) or post-action 5-way benign-contact disambiguation.
+- Guardian (Pacaud et al., 2025/2026, arXiv:2512.01946), AHA (Duan et al., 2024, arXiv:2410.00371), REFLECT (Liu et al., 2023, arXiv:2306.15724), Phoenix (Xia et al., 2025, arXiv:2504.14588), PAR (Miao et al., ICECAI 2026): VLM-based failure detection/reasoning/routing from RGB/multimodal summaries; lack 3D RGB-D swept-volume pre-grasp feasibility and 3D point-cloud co-motion disambiguation of benign contact vs. wrong-part actuation.
+- Feasibility Distance Fields (Cui et al., Sep 2026, arXiv:2609.24632): Configuration-space neural distance fields assuming known scene geometry, no partial RGB-D or skill-chain switching.
+- LIBERO-RECOVER (Liu et al., Sep 2026, arXiv:2609.05178) & LIBERO-PRO (Zhou et al., 2025, arXiv:2510.03827): Perturbation and recovery benchmarks.
+
+=== NOVELTY VERDICT LIMITS (these bound how you judge, never how widely you search) ===
+Search exhaustively; judge calibrated. Two failures waste months equally:
+passing an idea a published paper already contains, and killing a viable idea
+because the territory has neighbors.
+1. Proximity is information, not a verdict. Someone working nearby goes in the
+   report; it is not by itself a reason to reject.
+2. ABANDON has exactly one qualification: a specific published paper already
+   contains this result — name that paper. No named paper, no ABANDON.
+3. Crowded-but-deltaed is PROCEED: state the delta in one sentence a reviewer
+   could verify. Thin or contested delta is PROCEED WITH CAUTION — say what
+   would make it carry, not why it should die. CAUTION is not a safe middle:
+   if you cannot name the specific thing that makes the delta thin, the
+   verdict is PROCEED.
+4. Concurrent or competing work is not a veto. That is a race — report it and
+   let the user decide whether to run it.
+5. A direct attack on a central problem is legitimate novelty when nobody has
+   executed it well. "This area is hot" does not mean "this area is taken."
+6. This check is an early gate, never the last one — more triage, pilots, or
+   external review still stand between any idea and a paper, whatever order
+   this run uses. A wrongly passed idea dies cheaply at one of them; a wrongly
+   killed idea is never seen again. When torn between two verdicts, choose the
+   more permissive one.
+Say plainly when an idea clears the check. Do not manufacture overlap.
+
+=== REQUIRED OUTPUT FORMAT ===
+1. Explicit per-idea verdict for Rank 1 and Rank 2: exactly one of PROCEED, PROCEED WITH CAUTION, or ABANDON.
+2. Nearest-5 prior work comparison table (Paper, Exact Overlap, Concrete Technical Delta).
+3. One-sentence verifiable delta for Rank 1.
+4. Specific CVPR 2026 positioning advice (how to maximize Computer Vision rigor and avoid looking like pure heuristic engineering).
+5. Bottom-line recommendation.

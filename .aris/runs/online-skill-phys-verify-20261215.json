@@ -1,0 +1,84 @@
+{
+  "run_id": "online-skill-phys-verify-20261215",
+  "executor_model": "gemini-antigravity",
+  "executor_family": "google",
+  "policy": {
+    "provisional_advances": false
+  },
+  "created": "2026-12-15T10:13:52Z",
+  "updated": "2026-12-15T10:40:43Z",
+  "gates": {
+    "idea-discovery-evidence": {
+      "verdict": "PASS",
+      "reasons": [],
+      "updated": "2026-12-15T10:40:43Z"
+    }
+  },
+  "phases": [
+    {
+      "phase": "research-lit",
+      "status": "done",
+      "artifact": "idea-stage/IDEA_REPORT.md#literature-landscape",
+      "verdict_id": null,
+      "reviewer": null,
+      "reviewer_family": null,
+      "review_independence": null,
+      "acceptance_status": null,
+      "executor_model": "gemini-antigravity",
+      "executor_family": "google",
+      "updated": "2026-12-15T10:18:06Z"
+    },
+    {
+      "phase": "idea-creator",
+      "status": "done",
+      "artifact": "idea-stage/IDEA_REPORT.md#ranked-ideas",
+      "verdict_id": null,
+      "reviewer": null,
+      "reviewer_family": null,
+      "review_independence": null,
+      "acceptance_status": null,
+      "executor_model": "gemini-antigravity",
+      "executor_family": "google",
+      "updated": "2026-12-15T10:25:38Z"
+    },
+    {
+      "phase": "novelty-check",
+      "status": "accepted",
+      "artifact": "idea-stage/IDEA_REPORT.md#novelty-verification",
+      "verdict_id": "01a2793c-db04-7da3-9df0-56973ac11d84",
+      "reviewer": "gpt-6.3-astra",
+      "reviewer_family": "openai",
+      "review_independence": "cross-family",
+      "acceptance_status": "accepted",
+      "executor_model": "gemini-antigravity",
+      "executor_family": "google",
+      "updated": "2026-12-15T10:33:32Z"
+    },
+    {
+      "phase": "research-review",
+      "status": "accepted",
+      "artifact": "idea-stage/IDEA_REPORT.md#external-critical-review",
+      "verdict_id": "01a27944-e707-78b3-abc9-2013d1c93582",
+      "reviewer": "gpt-6.3-astra",
+      "reviewer_family": "openai",
+      "review_independence": "cross-family",
+      "acceptance_status": "accepted",
+      "executor_model": "gemini-antigravity",
+      "executor_family": "google",
+      "updated": "2026-12-15T10:39:58Z"
+    },
+    {
+      "phase": "research-refine-pipeline",
+      "status": "done",
+      "artifact": "refine-logs/FINAL_PROPOSAL.md",
+      "verdict_id": null,
+      "reviewer": null,
+      "reviewer_family": null,
+      "review_independence": null,
+      "acceptance_status": null,
+      "executor_model": "gemini-antigravity",
+      "executor_family": "google",
+      "updated": "2026-12-15T10:40:34Z"
+    }
+  ]
+}

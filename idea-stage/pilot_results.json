@@ -1,0 +1,74 @@
+{
+  "cuda_available": true,
+  "gpu_name": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "mujoco_version": "4.1.0",
+  "check1_rgbd_geometry": {
+    "true_bottle_height_m": 0.145,
+    "true_bottle_diameter_m": 0.048,
+    "true_drawer_clearance_m": 0.085,
+    "single_view_bottle_height_est_m": 0.145,
+    "single_view_bottle_width_est_m": 0.0463,
+    "two_view_bottle_height_est_m": 0.145,
+    "two_view_bottle_width_est_m": 0.0463,
+    "rgbd_drawer_clearance_est_m": 0.0801,
+    "height_err_2v_mm": 0.04
+  },
+  "check2_phenomenon1_prefeasibility": {
+    "upright_clearance_margin_est_m": -0.0648,
+    "horizontal_clearance_margin_est_m": 0.0339,
+    "online_rgbd_predicts_upright_feasible": false,
+    "online_rgbd_predicts_topple_feasible": true,
+    "trial_1a_greedy_upright": {
+      "grasp_ok": true,
+      "grasp_z_m": 0.1799,
+      "insert_move_status": "blocked",
+      "final_drawer_q_m": 0.175,
+      "place_and_close_ok": false
+    },
+    "trial_1b_topple_and_regrasp": {
+      "post_topple_rgbd_height_m": 0.0501,
+      "horizontal_regrasp_ok": true,
+      "final_drawer_q_m": -0.0007,
+      "place_and_close_ok": true
+    }
+  },
+  "check3_phenomenon2_post_verification": [
+    {
+      "trial": "clean_grasp_lift",
+      "true_state": "VALID_PROGRESS",
+      "controller_status": "reached",
+      "controller_pos_err_m": 0.0019,
+      "rgbd_target_disp_m": 0.0788,
+      "rgbd_distractor_disp_m": 0.0
+    },
+    {
+      "trial": "offset_empty_grasp",
+      "true_state": "EMPTY_GRASP_OR_SLIP",
+      "controller_status": "reached",
+      "controller_pos_err_m": 0.0,
+      "rgbd_target_disp_m": 0.0025,
+      "rgbd_distractor_disp_m": 0.0
+    },
+    {
+      "trial": "wrong_drawer_pull",
+      "true_state": "WRONG_PART_ACTUATION",
+      "controller_status": "blocked",
+      "controller_pos_err_m": 0.0236,
+      "rgbd_target_disp_m": 0.0018,
+      "rgbd_distractor_disp_m": 0.0609
+    },
+    {
+      "trial": "benign_contact_drawer_close",
+      "true_state": "BENIGN_CONTACT_PROGRESS",
+      "controller_status": "blocked",
+      "controller_pos_err_m": 0.0893,
+      "rgbd_target_disp_m": 0.162,
+      "rgbd_distractor_disp_m": 0.0
+    }
+  ],
+  "check4_throughput": {
+    "physics_steps_per_sec": 51170.8,
+    "rgbd_backproj_per_sec": 131.5,
+    "pilot_total_wall_sec": 1.12
+  }
+}

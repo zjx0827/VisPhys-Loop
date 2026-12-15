@@ -1,0 +1,41 @@
+You are acting as a tough, adversarial CVPR 2026 Senior Area Chair / Reviewer performing a critical pre-experiment research review (`research-review`).
+NOTE: Do NOT invoke local shell commands or read local disk files via shell tools (headless sandbox rejects shell approvals); all relevant project constraints, verified pilot metrics (`idea-stage/pilot_results.json`), and novelty-audit context are provided verbatim below. You may use web search if needed, or review directly from the provided dossier.
+
+Read the research framing, verified pilot results, and novelty-audit repositioning below, and try hard to find any hidden flaw, circularity, missing baseline, or CVPR suitability gap.
+
+=== PROJECT BRIEF & CONSTRAINTS ===
+- Venue target: CVPR 2026 (Computer Vision & Pattern Recognition).
+- Compute constraint: Single local NVIDIA RTX 5060 Laptop GPU (8 GB VRAM), MuJoCo 4.1.0 offscreen RGB-D (`240x320` rendered at 131.5 frames/s, physics 51,170.8 steps/s). Zero closed-source VLM API dependency for reproducibility.
+- Integrity constraint: Zero simulator GT leakage (`xpos`, `qpos`, true boxes, contact forces) into online perception, verifiers, or recovery policy. GT is strictly restricted to offline evaluation and an explicit Oracle upper-bound reference.
+
+=== REPOSITIONED PROPOSAL: VisPhys-Loop ===
+Title: VisPhys-Loop: Geometry-Grounded Interaction Verification and Skill-Chain Revision for Robotic Manipulation
+
+Core Architecture:
+1. Partial-View 3D Point-Cloud & Part-State Representation (zero GT): Fuses calibrated wrist + external RGB-D point clouds with foreground/part segmentation, camera-motion compensation, and per-region occlusion/visibility masks.
+2. Post-Action Visual-Physical Interaction Verifier (V_post):
+   p_theta(y | P_t, P_{t+1}, Delta_q, a, B_t)
+   Takes pre/post 3D point clouds (P_t, P_{t+1}), proprioceptive delta Delta_q, executed skill primitive a, and current belief state B_t. Explicitly models target-part vs. distractor-part 3D surface motion (Chamfer/flow residuals), occlusion appearance/disappearance, expected articulated/support termination, and gripper-object contact geometry to output calibrated probabilities over 5 states:
+   {VALID_PROGRESS, BENIGN_CONTACT_PROGRESS, EMPTY_GRASP_OR_SLIP, WRONG_PART_ACTUATION, GEOMETRIC_JAM}
+   plus an epistemic/aleatoric uncertainty score that triggers active wrist re-observation when occluded states (e.g., subtle slip vs jam) are indistinguishable.
+3. Pre-Execution Skill-Chain Feasibility Verifier (V_pre):
+   F_phi(P_0, C_k) = Pr(success | P_0, C_k)
+   Trained lightweight 3D point-cloud + candidate-chain encoder predicting full-chain executability and bottleneck stage over heterogeneous chains (Direct-Grasp-Place, Topple-and-Regrasp, In-Hand Reorient, Clearance-Detour, Articulated Pull/Push) BEFORE the first grasp, explicitly evaluated on hard geometries where naive bounding-box height rules fail (wrist/finger clearance, lip/rim overhangs, identical-BBox non-convex geometries, occlusion-dependent chains).
+4. Evidence-Driven Belief Revision & Closed-Loop Recovery:
+   Couples V_pre and V_post via a revocable belief state B_t—allowing continuation on BENIGN_CONTACT_PROGRESS, part re-grounding on WRONG_PART_ACTUATION, re-grasp on EMPTY_GRASP_OR_SLIP, and skill-chain switching (e.g., to topple-regrasp or detour) on GEOMETRIC_JAM.
+
+=== VERIFIED PILOT SIGNALS (idea-stage/pilot_results.json) ===
+- Online RGB-D geometry check: estimates bottle 0.145 x 0.0463 m vs true 0.145 x 0.048 m, drawer clearance 0.0801 m vs true 0.085 m.
+- Phenomenon 1: Greedy upright grasps cleanly (z=0.1799 m) but jams on insertion (drawer_q=0.175 m, place_and_close_ok=false); pre-checked topple + horizontal regrasp succeeds cleanly (post_topple_rgbd_height_m=0.0501 m, horizontal_regrasp_ok=true, drawer_q=-0.0007 m, place_and_close_ok=true).
+- Phenomenon 2: clean_grasp_lift reports controller `reached` (err=0.0019 m, disp=0.0788 m) vs offset_empty_grasp `reached` (err=0.0 m, disp=0.0025 m — 31.5x smaller); wrong_drawer_pull shifts distractor 0.0609 m vs target 0.0018 m (33.8x); benign_contact_drawer_close triggers `blocked` (err=0.0893 m) despite 0.162 m target closure.
+
+=== NOVELTY AUDIT FINDINGS ALREADY SURFACED ===
+- Closest neighbors: DiMuRe (arXiv:2611.04226, already uses object-EE centroid co-motion residual), Liang et al. (PMLR 2023), VA-TAMP (arXiv:2611.16213), Liu et al. (arXiv:2609.19946), POT-VLA (arXiv:2607.18016), Rehearse Then Act (arXiv:2612.12095).
+- Novelty verdict was PROCEED with strict guidance to prove (1) matched-displacement benign-contact vs. jam disambiguation, (2) hard V_pre cases where BBox heuristics fail, and (3) non-circular generalization to unseen geometries/tasks.
+
+=== REQUIRED OUTPUT FORMAT ===
+1. Bottom-line verdict: PROCEED or ABANDON, plus honest initial CVPR 2026 review score (X/10).
+2. Strongest case for acceptance at CVPR 2026.
+3. Top 5 critical risks (explicitly audit: sim-only defensibility at CVPR, benchmark non-circularity / train-test leakage, vision vs heuristics depth, baseline fairness vs DiMuRe-style & BBox & VLM baselines, and GT isolation).
+4. Minimum discriminating set of experiments, matched counterfactuals, baselines, and ablations required to move the score to Clear Accept (>= 7.5/10).
+5. Specific recommendations for the Stage 2 implementation & experimental protocol.
