@@ -1,0 +1,291 @@
+{
+  "wall_sec": 297.22,
+  "dataset_counts": {
+    "train": 400,
+    "val": 100,
+    "test_s2": 150
+  },
+  "visphys_seeds": [
+    42,
+    137,
+    2026
+  ],
+  "visphys_temps": [
+    0.8637,
+    0.8793,
+    0.8798
+  ],
+  "visphys_per_seed": [
+    {
+      "macro_f1": 0.9518,
+      "accuracy": 0.9533,
+      "matched_pair_acc": 0.9067,
+      "benign_vs_jam_bal_acc": 0.95,
+      "false_intervention_rate": 0.0333,
+      "missed_jam_rate": 0.0667,
+      "ece": 0.0405,
+      "brier": 0.0941,
+      "risk_coverage_aurc": 0.0062
+    },
+    {
+      "macro_f1": 0.9232,
+      "accuracy": 0.9333,
+      "matched_pair_acc": 0.8667,
+      "benign_vs_jam_bal_acc": 0.9333,
+      "false_intervention_rate": 0.0667,
+      "missed_jam_rate": 0.0667,
+      "ece": 0.0531,
+      "brier": 0.1239,
+      "risk_coverage_aurc": 0.0178
+    },
+    {
+      "macro_f1": 0.9253,
+      "accuracy": 0.9333,
+      "matched_pair_acc": 0.88,
+      "benign_vs_jam_bal_acc": 0.95,
+      "false_intervention_rate": 0.0333,
+      "missed_jam_rate": 0.0667,
+      "ece": 0.0471,
+      "brier": 0.1137,
+      "risk_coverage_aurc": 0.0105
+    }
+  ],
+  "gates": {
+    "G0_observation_replay": true,
+    "G0_privileged_invariance": true,
+    "G0_metadata_veto": true,
+    "G1_identifiable": true,
+    "G2_f1_gain_over_best_baseline_pp": 5.05,
+    "G2_pair_acc_gain_over_best_baseline_pp": 8.45,
+    "G2_passed": true
+  },
+  "metrics_s2_unseen": {
+    "B1_ControllerOnly": {
+      "macro_f1": 0.2632,
+      "accuracy": 0.4933,
+      "matched_pair_acc": 0.0,
+      "benign_vs_jam_bal_acc": 0.5,
+      "false_intervention_rate": 1.0,
+      "missed_jam_rate": 0.0,
+      "ece": 0.5067,
+      "brier": 1.0133,
+      "risk_coverage_aurc": 0.5095
+    },
+    "B2_TargetDispThresh": {
+      "macro_f1": 0.2694,
+      "accuracy": 0.4933,
+      "matched_pair_acc": 0.0,
+      "benign_vs_jam_bal_acc": 0.5,
+      "false_intervention_rate": 1.0,
+      "missed_jam_rate": 0.0,
+      "ece": 0.5067,
+      "brier": 1.0133,
+      "risk_coverage_aurc": 0.5095
+    },
+    "B4_DiMuReStyle": {
+      "macro_f1": 0.7238,
+      "accuracy": 0.7667,
+      "matched_pair_acc": 0.6533,
+      "benign_vs_jam_bal_acc": 0.65,
+      "false_intervention_rate": 0.5,
+      "missed_jam_rate": 0.1667,
+      "ece": 0.2333,
+      "brier": 0.4667,
+      "risk_coverage_aurc": 0.2528
+    },
+    "B5_HistGBDT_3DFeat": {
+      "macro_f1": 0.8455,
+      "accuracy": 0.86,
+      "matched_pair_acc": 0.72,
+      "benign_vs_jam_bal_acc": 0.8333,
+      "false_intervention_rate": 0.0,
+      "missed_jam_rate": 0.3,
+      "ece": 0.0871,
+      "brier": 0.1894,
+      "risk_coverage_aurc": 0.0231
+    },
+    "B5_MLP_3DFeat": {
+      "macro_f1": 0.8829,
+      "accuracy": 0.9,
+      "matched_pair_acc": 0.8,
+      "benign_vs_jam_bal_acc": 0.9333,
+      "false_intervention_rate": 0.0333,
+      "missed_jam_rate": 0.1,
+      "ece": 0.0678,
+      "brier": 0.1483,
+      "risk_coverage_aurc": 0.0157
+    },
+    "B7_RGBD2FrameCNN": {
+      "macro_f1": 0.804,
+      "accuracy": 0.8533,
+      "matched_pair_acc": 0.7733,
+      "benign_vs_jam_bal_acc": 0.9,
+      "false_intervention_rate": 0.0,
+      "missed_jam_rate": 0.0333,
+      "ece": 0.0468,
+      "brier": 0.1864,
+      "risk_coverage_aurc": 0.0271
+    },
+    "B8_GenericPointNet": {
+      "macro_f1": 0.7577,
+      "accuracy": 0.76,
+      "matched_pair_acc": 0.5733,
+      "benign_vs_jam_bal_acc": 0.8667,
+      "false_intervention_rate": 0.2,
+      "missed_jam_rate": 0.0667,
+      "ece": 0.1227,
+      "brier": 0.3694,
+      "risk_coverage_aurc": 0.1264
+    },
+    "MetadataOnly_Control": {
+      "macro_f1": 0.5422,
+      "accuracy": 0.5467,
+      "matched_pair_acc": 0.2133,
+      "benign_vs_jam_bal_acc": 0.5167,
+      "false_intervention_rate": 0.4,
+      "missed_jam_rate": 0.5667,
+      "ece": 0.3796,
+      "brier": 0.7792,
+      "risk_coverage_aurc": 0.4231
+    },
+    "B10_VisPhysNet_Ours_3SeedMean": {
+      "macro_f1": 0.9334,
+      "macro_f1_std": 0.013,
+      "accuracy": 0.94,
+      "accuracy_std": 0.0094,
+      "matched_pair_acc": 0.8845,
+      "matched_pair_acc_std": 0.0166,
+      "benign_vs_jam_bal_acc": 0.9444,
+      "benign_vs_jam_bal_acc_std": 0.0079,
+      "false_intervention_rate": 0.0444,
+      "false_intervention_rate_std": 0.0157,
+      "missed_jam_rate": 0.0667,
+      "missed_jam_rate_std": 0.0,
+      "ece": 0.0469,
+      "ece_std": 0.0051,
+      "brier": 0.1106,
+      "brier_std": 0.0124,
+      "risk_coverage_aurc": 0.0115,
+      "risk_coverage_aurc_std": 0.0048
+    },
+    "B10_VisPhysNet_Ours_MedianSeed": {
+      "macro_f1": 0.9253,
+      "accuracy": 0.9333,
+      "matched_pair_acc": 0.88,
+      "benign_vs_jam_bal_acc": 0.95,
+      "false_intervention_rate": 0.0333,
+      "missed_jam_rate": 0.0667,
+      "ece": 0.0471,
+      "brier": 0.1137,
+      "risk_coverage_aurc": 0.0105
+    }
+  },
+  "per_pair_breakdown_s2": {
+    "P1_endstop_vs_jam": {
+      "MetadataOnly_Control": {
+        "acc": 0.5667,
+        "pair_acc": 0.2
+      },
+      "B4_DiMuReStyle": {
+        "acc": 0.6,
+        "pair_acc": 0.5333
+      },
+      "B5_HistGBDT_3DFeat": {
+        "acc": 0.9,
+        "pair_acc": 0.8
+      },
+      "B10_VisPhysNet_Ours": {
+        "acc": 0.9,
+        "pair_acc": 0.8
+      }
+    },
+    "P2_grasp_vs_nudge": {
+      "MetadataOnly_Control": {
+        "acc": 0.6,
+        "pair_acc": 0.2667
+      },
+      "B4_DiMuReStyle": {
+        "acc": 1.0,
+        "pair_acc": 1.0
+      },
+      "B5_HistGBDT_3DFeat": {
+        "acc": 0.9667,
+        "pair_acc": 0.9333
+      },
+      "B10_VisPhysNet_Ours": {
+        "acc": 0.9667,
+        "pair_acc": 0.9333
+      }
+    },
+    "P3_target_vs_wrong_part": {
+      "MetadataOnly_Control": {
+        "acc": 0.4333,
+        "pair_acc": 0.1333
+      },
+      "B4_DiMuReStyle": {
+        "acc": 0.5333,
+        "pair_acc": 0.2667
+      },
+      "B5_HistGBDT_3DFeat": {
+        "acc": 0.7667,
+        "pair_acc": 0.5333
+      },
+      "B10_VisPhysNet_Ours": {
+        "acc": 0.8,
+        "pair_acc": 0.6667
+      }
+    },
+    "P4_stable_vs_slip": {
+      "MetadataOnly_Control": {
+        "acc": 0.6667,
+        "pair_acc": 0.4
+      },
+      "B4_DiMuReStyle": {
+        "acc": 1.0,
+        "pair_acc": 1.0
+      },
+      "B5_HistGBDT_3DFeat": {
+        "acc": 0.9,
+        "pair_acc": 0.8
+      },
+      "B10_VisPhysNet_Ours": {
+        "acc": 1.0,
+        "pair_acc": 1.0
+      }
+    },
+    "P5_support_vs_rim_jam": {
+      "MetadataOnly_Control": {
+        "acc": 0.4667,
+        "pair_acc": 0.0667
+      },
+      "B4_DiMuReStyle": {
+        "acc": 0.7,
+        "pair_acc": 0.4667
+      },
+      "B5_HistGBDT_3DFeat": {
+        "acc": 0.7667,
+        "pair_acc": 0.5333
+      },
+      "B10_VisPhysNet_Ours": {
+        "acc": 1.0,
+        "pair_acc": 1.0
+      }
+    }
+  },
+  "stats_vs_B5_HistGBDT": {
+    "acc_bootstrap_95ci": {
+      "mean_diff": 0.0733,
+      "ci_low": 0.0133,
+      "ci_high": 0.1333
+    },
+    "mcnemar_p": 0.0266
+  },
+  "stats_vs_B4_DiMuRe": {
+    "acc_bootstrap_95ci": {
+      "mean_diff": 0.1667,
+      "ci_low": 0.0933,
+      "ci_high": 0.24
+    },
+    "mcnemar_p": 4e-05
+  }
+}
