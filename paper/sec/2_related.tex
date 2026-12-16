@@ -4,7 +4,7 @@
 \paragraph{Post-Execution Failure Verification \& Recovery}
 Language- and VLM-based closed-loop systems such as Inner Monologue~\cite{huang2022inner}, REFLECT~\cite{liu2023reflect}, AHA~\cite{duan2024aha}, RACER~\cite{dai2024racer}, and Guardian~\cite{pacaud2025guardian} detect manipulation failures from keyframes or multi-view RGB video, typically requiring heavyweight foundation models at multi-second latency and focusing on gross drops or misses.
 Most closely related is \textbf{DiMuRe}~\cite{yi2026dimure}, which computes Euclidean residuals between object centroid displacement and end-effector displacement alongside gripper aperture to verify execution and request extra views.
-\ourmethod advances beyond centroid co-motion residuals by reasoning over multi-node segmented point patches and directed cross-surface clearances ($G_t \to G_{t+1}$) to disambiguate matched-displacement benign contacts from geometric jams and distractor-part actuation, while exposing explicit counterfactual \texttt{S5\_sensor} regimes where 2D CNNs remain competitive.
+\ourmethod advances beyond centroid co-motion residuals by reasoning over multi-node segmented point patches and directed cross-surface clearances ($G_t \to G_{t+1}$) to disambiguate matched-displacement expected contacts from geometric jams and distractor-part actuation, while exposing explicit counterfactual \texttt{S5\_sensor} regimes where 2D CNNs remain competitive.
 
 \paragraph{Pre-Execution Feasibility \& Skill-Chain Planning}
 Code as Policies~\cite{liang2022cap}, VoxPoser~\cite{huang2023voxposer}, ReKep~\cite{huang2024rekep}, and SpatialVLM~\cite{chen2024spatialvlm} synthesize action code or spatial constraints step-by-step without full-chain physical feasibility lookahead.

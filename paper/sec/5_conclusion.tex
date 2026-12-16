@@ -2,7 +2,7 @@
 \label{sec:conclusion}
 
 We presented \ourmethod, a lightweight, non-privileged 3D relational visual-physical verification framework anchored on \ournet ($116.02$\,MB VRAM, $\approx 5$\,ms inference).
-Across a matched-counterfactual benchmark (\texttt{P1--P6}, \texttt{S0--S7\_ext}) and 180 hard OOD closed-loop scenes, \vpost achieves $0.9920$ macro-F1 on unseen-geometry counterfactuals ($0.9970$ on the strictly matched 130-pair subset; $0.9978$ on \texttt{S7\_ext}) while separating benign expected contact from geometric jams, and closed-loop verification with persistent retry exclusion yields $0.4518$ end-to-end success ($+9.07$\,pp over open-loop \vpre, $+7.22$\,pp over stateless replanning).
+Across a matched-counterfactual benchmark (\texttt{P1--P6}, \texttt{S0--S7\_ext}) and 180 hard OOD closed-loop scenes, \vpost achieves $0.9920$ macro-F1 on unseen-geometry counterfactuals ($0.9970$ on the strictly matched 130-pair subset; $0.9978$ on \texttt{S7\_ext}) while separating expected end-stop contact from geometric jams, and closed-loop verification with persistent retry exclusion yields $0.4518$ end-to-end success ($+9.07$\,pp over open-loop \vpre, $+7.22$\,pp over stateless replanning).
 
 \paragraph{Limitations \& Scope}
 Our evaluation carries four explicit boundaries:

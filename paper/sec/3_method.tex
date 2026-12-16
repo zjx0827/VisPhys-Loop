@@ -28,7 +28,7 @@ h^{\text{node}}_i = \phi_{\text{node}}\big([X_{2,i},\; X_{2,i}{-}X_{0,i},\; X_{2
 \end{equation}
 where $\delta_i \in \mathbb{R}^8$ captures masking-aware inter-frame centroid displacements ($0{\to}2$, $1{\to}2$, and their norms).
 Pairwise edge dynamics $[E_2, E_2{-}E_0, E_2{-}E_1]$ are projected through $\phi_{\text{edge}}$ and fused with node tokens, $q_{\text{prop}}$, and $s_{\text{emb}}$ via a two-layer MLP trunk into five structured prediction heads:
-5-way diagnostic state $D_t$ (\texttt{VALID\_PROGRESS}, \texttt{BENIGN\_CONTACT\_PROGRESS}, \texttt{EMPTY\_GRASP\_OR\_SLIP}, \texttt{WRONG\_PART\_ACTUATION}, \texttt{GEOMETRIC\_JAM}), 6-way event $E_t^{\text{evt}}$, 3-way target-relation change $R_t$, 3-way termination semantics $T_t$, and scalar observation sufficiency logit $\text{suff}_t$ separating identifiable states from occluded \suffic.
+5-way diagnostic state $D_t$ (\emph{Valid Progress}, \emph{Expected Contact}, \emph{Empty Grasp/Slip}, \emph{Wrong-Part Actuation}, \emph{Geometric Jam}), 6-way event $E_t^{\text{evt}}$, 3-way target-relation change $R_t$, 3-way termination semantics $T_t$, and scalar observation sufficiency logit $\text{suff}_t$ separating identifiable states from occluded \suffic.
 Unless noted (as in the \texttt{E3} active-view protocol), \texttt{E1} training and evaluation fuse external and wrist clouds (\texttt{include\_wrist=True}).
 Probabilities are temperature-calibrated~\cite{guo2017calibration} on validation split \texttt{S0\_val} ($T_{\text{post}}$).
 

@@ -6,7 +6,7 @@ In structured articulated environments such as cabinets, drawers, and tight shel
 \begin{enumerate}
     \item \textbf{Controller-Ambiguous Post-Action Confounding.}
     Robot controllers only expose joint tracking status (\texttt{reached} vs.\ \texttt{blocked}) and encoder deltas.
-    A controller reports \texttt{reached} both when an object is cleanly lifted and when an offset gripper merely nudges the object (Fig.~\ref{fig:teaser}c--d); conversely, it reports \texttt{blocked} both when a drawer reaches its expected end-stop (\texttt{BENIGN\_CONTACT\_PROGRESS}, Fig.~\ref{fig:teaser}a) and when an obstacle jams the rail at comparable displacement (\texttt{GEOMETRIC\_JAM}, Fig.~\ref{fig:teaser}b).
+    A controller reports \texttt{reached} both when an object is cleanly lifted and when an offset gripper merely nudges the object (Fig.~\ref{fig:teaser}c--d); conversely, it reports \texttt{blocked} both when a drawer reaches its expected end-stop (\emph{Expected Contact}, Fig.~\ref{fig:teaser}a) and when an obstacle jams the rail at comparable displacement (\emph{Geometric Jam}, Fig.~\ref{fig:teaser}b).
     Naive displacement rules~\cite{yi2026dimure} or 2D appearance cues struggle when contact is occluded or displacement magnitudes match.
     \item \textbf{Pre-Execution Skill-Chain Myopia.}
     Locally valid grasps frequently fail downstream during insertion or receptacle closure---for example, an upright tall bottle grasped cleanly on the table violates upper-cabinet lip clearance (Fig.~\ref{fig:teaser}e) or drawer-closure height unless reoriented beforehand via support-mediated \emph{Topple-and-Regrasp} or \emph{Clearance-Detour}.
@@ -31,6 +31,6 @@ Following pre-registered evaluation protocols, we report three-seed means alongs
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\textwidth]{figures/fig1_qualitative_scenes.pdf}
-    \caption{\textbf{Matched Counterfactuals \& Hard Geometries Rendered in MuJoCo.} RGB channels are shown for visualization; online inference uses calibrated external/wrist RGB-D and proprioception without simulator ground truth. \textbf{(a,b)} \texttt{P1} pairs a benign end-stop closure with a mid-stroke \texttt{GEOMETRIC\_JAM}. \textbf{(c,d)} \texttt{P2} separates true grasp-and-lift from an offset empty nudge despite \texttt{reached} status. \textbf{(e,f)} External and wrist views on a Track~B overhang scene requiring \emph{Clearance-Detour}.}
+    \caption{\textbf{Matched Counterfactuals \& Hard Geometries Rendered in MuJoCo.} RGB channels are shown for visualization; online inference uses calibrated external/wrist RGB-D and proprioception without simulator ground truth. \textbf{(a,b)} \texttt{P1} pairs an expected end-stop closure with a mid-stroke \emph{Geometric Jam}. \textbf{(c,d)} \texttt{P2} separates true grasp-and-lift from an offset empty nudge despite \texttt{reached} status. \textbf{(e,f)} External and wrist views on a Track~B overhang scene requiring \emph{Clearance-Detour}.}
     \label{fig:teaser}
 \end{figure*}

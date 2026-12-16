@@ -330,10 +330,10 @@ def _make_fig1_qualitative() -> None:
     sim_h.close()
 
     panels = [
-        (p1_a.obs_seq[-1].rgb_ext, "P1-A: Benign End-Stop\n(Flush; drawer_closed)"),
-        (p1_b.obs_seq[-1].rgb_ext, "P1-B: Mid-Stroke Jam\n(Matched disp; GEOMETRIC_JAM)"),
-        (p2_a.obs_seq[-1].rgb_ext, "P2-A: Valid Grasp & Lift\n(Co-motion; VALID_PROGRESS)"),
-        (p2_b.obs_seq[-1].rgb_ext, "P2-B: Empty Nudge\n(No lift; EMPTY_GRASP)"),
+        (p1_a.obs_seq[-1].rgb_ext, "P1-A: Expected End-Stop\n(Flush; Expected Contact)"),
+        (p1_b.obs_seq[-1].rgb_ext, "P1-B: Mid-Stroke Jam\n(Matched disp.; Geometric Jam)"),
+        (p2_a.obs_seq[-1].rgb_ext, "P2-A: Valid Grasp & Lift\n(Co-motion; Valid Progress)"),
+        (p2_b.obs_seq[-1].rgb_ext, "P2-B: Empty Nudge\n(No lift; Empty Grasp/Slip)"),
         (obs_h.rgb_ext, "Track B Hard Scene\n(Overhang + lip -> Detour)"),
         (obs_h.rgb_wrist, "Wrist Close-Up RGB\n(Non-privileged active view)"),
     ]

@@ -4,7 +4,7 @@
 \subsection{Detailed Counterfactual Pair Breakdown (\texttt{S2\_geom})}
 Table~\ref{tab:suppl_pairs} lists matched-pair accuracy on \texttt{S2\_geom} broken down across all six counterfactual families (\texttt{P1--P6}, $50$ identifiable episodes each).
 The generator targets matching skill token, controller status, and end-effector displacement within $5$\,mm ($130/150$ pairs meet strict criteria; $19$ exceed $5$\,mm, $3$ differ in controller status, and $1$ \texttt{P5} pair shares label).
-\ournet solves \texttt{P1} (benign end-stop vs.\ jam) and \texttt{P4} (stable vs.\ slip) at $1.00$, outperforming engineered 3D features (\texttt{B5\_MLP}: $0.72$ on \texttt{P1} and \texttt{P5}) and 2D RGB-D CNNs (\texttt{B7}: $0.32$ on \texttt{P3} wrong-part actuation).
+\ournet solves \texttt{P1} (expected end-stop vs.\ jam) and \texttt{P4} (stable vs.\ slip) at $1.00$, outperforming engineered 3D features (\texttt{B5\_MLP}: $0.72$ on \texttt{P1} and \texttt{P5}) and 2D RGB-D CNNs (\texttt{B7}: $0.32$ on \texttt{P3} wrong-part actuation).
 
 \begin{table}[h]
 \centering
