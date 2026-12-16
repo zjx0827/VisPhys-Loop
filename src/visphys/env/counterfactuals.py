@@ -145,7 +145,7 @@ def generate_counterfactual_pair(
     elif pair_type == "P2_grasp_vs_nudge":
         ox, oy = base_cfg.obj_pos
         hz = base_cfg.obj_dims[2]
-        grasp_z, eff_hx, f_close = _grasp_params(base_cfg, preload=0.0010)
+        grasp_z, eff_hx, f_close = _grasp_params(base_cfg, preload=0.0008)
         f_open = max(-0.022, float(0.028 - (eff_hx + 0.014)))  # inner face eff_hx+0.014, outer face eff_hx+0.028
         shift = float(rng.uniform(0.055, 0.080))
         nudge_dx = 2.0 * eff_hx + 0.016  # left edge of object is eff_hx+0.016, brushed/knocked by right finger without enclosing CoM
@@ -191,18 +191,18 @@ def generate_counterfactual_pair(
             if cfg.cabinet_style == "side2":
                 ax = cx - 0.125 if act_slot == "low" else cx + 0.125
                 drawer_base_z = 0.015
-                az = drawer_base_z + 0.067
+                az = drawer_base_z + 0.058
             else:
                 ax = cx
                 drawer_base_z = 0.015 if act_slot == "low" else (0.018 + cfg.drawer_clearance_m + 0.016)
-                az = drawer_base_z + 0.065
+                az = drawer_base_z + 0.058
             sim.move_to((ax, cy - 0.215, az), euler_xyz=(0.0, 0.0, 0.0), finger_ctrl=-0.022, steps=100, skill_token="pull_drawer")
             o0 = sim.observe(skill_token="pull_drawer")
-            sim.move_to((ax, cy - 0.164, az), euler_xyz=(0.0, 0.0, 0.0), finger_ctrl=-0.022, steps=100, skill_token="pull_drawer")
-            sim.move_to((ax, cy - 0.164, az), euler_xyz=(0.0, 0.0, 0.0), finger_ctrl=0.006, steps=100, skill_token="pull_drawer")
-            sim.move_to((ax, cy - 0.164 - pull_d * 0.5, az), euler_xyz=(0.0, 0.0, 0.0), finger_ctrl=0.006, steps=100, skill_token="pull_drawer")
+            sim.move_to((ax, cy - 0.172, az), euler_xyz=(0.0, 0.0, 0.0), finger_ctrl=-0.022, steps=100, skill_token="pull_drawer")
+            sim.move_to((ax, cy - 0.172, az), euler_xyz=(0.0, 0.0, 0.0), finger_ctrl=0.006, steps=100, skill_token="pull_drawer")
+            sim.move_to((ax, cy - 0.172 - pull_d * 0.5, az), euler_xyz=(0.0, 0.0, 0.0), finger_ctrl=0.006, steps=100, skill_token="pull_drawer")
             o1 = sim.observe(skill_token="pull_drawer")
-            sim.move_to((ax, cy - 0.164 - pull_d, az), euler_xyz=(0.0, 0.0, 0.0), finger_ctrl=0.006, steps=110, skill_token="pull_drawer")
+            sim.move_to((ax, cy - 0.172 - pull_d, az), euler_xyz=(0.0, 0.0, 0.0), finger_ctrl=0.006, steps=110, skill_token="pull_drawer")
             o2 = sim.observe(skill_token="pull_drawer")
 
             st = sim.gt_state()
@@ -354,11 +354,11 @@ def generate_counterfactual_pair(
             })
             sim = VisPhysSim(cfg, noise_cfg=noise_cfg)
             sim.reset(open_low_q=q_init, open_high_q=0.0)
-            sim.move_to((cx - 0.08, front_y0 - 0.08, 0.080), finger_ctrl=0.020, steps=100, skill_token="close_drawer")
+            sim.move_to((cx, front_y0 - 0.06, 0.080), finger_ctrl=0.020, steps=110, skill_token="close_drawer")
             o0 = sim.observe(skill_token="close_drawer")
-            sim.move_to((cx - 0.03, front_y0 + delta * 0.5, 0.080), finger_ctrl=0.020, steps=90, skill_token="close_drawer")
+            sim.move_to((cx, front_y0 + delta * 0.55, 0.080), finger_ctrl=0.020, steps=90, skill_token="close_drawer")
             o1 = sim.observe(skill_token="close_drawer")
-            sim.move_to((cx - 0.03, front_y0 + delta + 0.04, 0.080), finger_ctrl=0.020, steps=120, skill_token="close_drawer")
+            sim.move_to((cx, front_y0 + delta + 0.045, 0.080), finger_ctrl=0.020, steps=120, skill_token="close_drawer")
             o2 = sim.observe(skill_token="close_drawer")
             # Active wrist re-observation looking into +X rail
             sim.move_to((cx + 0.08, front_y0 + delta - 0.10, 0.23), euler_xyz=(0.35, 0.0, 0.0), finger_ctrl=-0.020, steps=100, skill_token="reobserve")

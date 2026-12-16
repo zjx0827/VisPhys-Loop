@@ -54,6 +54,7 @@ def segment_observation(
 
     sat = cols.max(axis=1) - cols.min(axis=1)
     col_mean = cols.mean(axis=1)
+    norm_cols = cols / (cols.sum(axis=1, keepdims=True) + 1e-6)
 
     # 1. Gripper mask from FK encoder box restricted to achromatic dark-gray hardware
     d_ee = np.abs(pts - ee_pos[None, :])
@@ -69,12 +70,17 @@ def segment_observation(
     # Exclude gripper & table plane from environment points
     non_grip = (~gripper_mask) & (pts[:, 2] > 0.003) & (pts[:, 2] < 0.45)
 
-    # 2. Target object segmentation: color similarity + spatial continuity (excluding cabinet exterior)
+    # 2. Target object segmentation: color similarity + coarse spatial hint + spatial continuity
     col_dist_obj = np.linalg.norm(cols - obj_rgb[None, :], axis=1)
-    # Also ensure not pure cabinet brown/gray
-    obj_mask = non_grip & (col_dist_obj < 0.28)
+    norm_obj = obj_rgb / (obj_rgb.sum() + 1e-6)
+    chroma_dist_obj = np.linalg.norm(norm_cols - norm_obj[None, :], axis=1)
+    obj_mask = non_grip & (sat > 0.12) & ((col_dist_obj < 0.28) | (chroma_dist_obj < 0.11))
+    if prev_obj_center is None and np.any(obj_mask) and "target_obj_hint_xy" in spec:
+        hint_xy = np.array(spec["target_obj_hint_xy"], dtype=np.float32)
+        near_hint = np.linalg.norm(pts[:, :2] - hint_xy[None, :], axis=1) < 0.18
+        if np.sum(obj_mask & near_hint) >= 10:
+            obj_mask = obj_mask & near_hint
     if prev_obj_center is not None and np.any(obj_mask):
-        # Prefer points within 0.40 m of previous tracked center unless lost
         near = np.linalg.norm(pts - prev_obj_center[None, :], axis=1) < 0.40
         if np.sum(obj_mask & near) >= 12:
             obj_mask = obj_mask & near
@@ -83,27 +89,29 @@ def segment_observation(
     # 3. Cabinet neighborhood
     in_cab = non_grip & (np.abs(pts[:, 0] - cab_xy[0]) < 0.30) & (np.abs(pts[:, 1] - cab_xy[1]) < 0.28)
 
-    # Target drawer vs distractor drawer fronts (distinct color from cabinet wood + slot hint)
+    # Target drawer vs distractor drawer fronts (chromaticity + Euclidean distance for shaded vertical panels)
     col_dist_t = np.linalg.norm(cols - drv_rgb[None, :], axis=1)
+    norm_drv = drv_rgb / (drv_rgb.sum() + 1e-6)
+    chroma_dist_t = np.linalg.norm(norm_cols - norm_drv[None, :], axis=1)
     # Yellow handle has high R and G, low B
     is_handle = in_cab & (cols[:, 0] > 0.78) & (cols[:, 1] > 0.62) & (cols[:, 2] < 0.30)
-    is_drawer_panel = in_cab & (~obj_mask) & (~is_handle) & (sat > 0.16)
+    is_drawer_panel = in_cab & (~obj_mask) & (~is_handle) & (sat > 0.12)
     drawer_all = is_drawer_panel | is_handle
 
-    # Target drawer points match target_drawer_rgb OR spatial slot when colors overlap
-    t_mask = is_drawer_panel & (col_dist_t < 0.22)
-    d_mask = is_drawer_panel & (col_dist_t >= 0.22)
-
-    # Fallback spatial disambiguation by slot if color match is sparse
     slot = spec.get("target_drawer_slot", "low")
     cab_style = spec.get("cabinet_style", "stacked2")
+    if cab_style == "side2":
+        slot_mask = (pts[:, 0] < cab_xy[0]) if slot == "low" else (pts[:, 0] >= cab_xy[0])
+    else:
+        slot_mask = (pts[:, 2] < 0.102) if slot == "low" else (pts[:, 2] >= 0.098)
+
+    t_mask = is_drawer_panel & slot_mask & ((col_dist_t < 0.24) | (chroma_dist_t < 0.12))
+    d_mask = is_drawer_panel & (~slot_mask)
+
+    # Fallback spatial disambiguation by slot if color match is sparse
     if np.sum(t_mask) < 10 and np.any(drawer_all):
-        if cab_style == "side2":
-            t_mask = drawer_all & ((pts[:, 0] < cab_xy[0]) if slot == "low" else (pts[:, 0] >= cab_xy[0]))
-            d_mask = drawer_all & (~t_mask)
-        else:
-            t_mask = drawer_all & ((pts[:, 2] < 0.115) if slot == "low" else (pts[:, 2] >= 0.115))
-            d_mask = drawer_all & (~t_mask)
+        t_mask = drawer_all & slot_mask
+        d_mask = drawer_all & (~slot_mask)
 
     t_pts, t_nrm = _spatial_cluster_filter(pts[t_mask], nrm[t_mask], radius=0.20)
     d_pts, d_nrm = _spatial_cluster_filter(pts[d_mask], nrm[d_mask], radius=0.20)
@@ -112,18 +120,24 @@ def segment_observation(
     frame_mask = in_cab & (~obj_mask) & (~t_mask) & (~d_mask) & (sat <= 0.22)
     frame_pts, frame_nrm = pts[frame_mask], nrm[frame_mask]
 
-    # 5. Potential cavity obstacles (dark/neutral non-frame blocks inside drawer mouth/rail)
+    # 5. Potential cavity & tabletop obstacles (dark/neutral blocks in drawer mouth or workspace)
+    norm_sat = norm_cols.max(axis=1) - norm_cols.min(axis=1)
+    near_grip_wide = (d_ee[:, 0] < 0.10) & (d_ee[:, 1] < 0.10) & (pts[:, 2] > ee_pos[2] - 0.095)
+    obs_z_max = 0.135 if (slot == "low" or cab_style == "side2") else 0.22
     obs_mask = (
-        in_cab
+        non_grip
+        & (~near_grip_wide)
         & (~obj_mask)
         & (~t_mask)
         & (~d_mask)
-        & (pts[:, 2] > 0.015)
-        & (pts[:, 2] < 0.30)
-        & (pts[:, 1] < cab_xy[1] + 0.05)
-        & (cols.mean(axis=1) < 0.30)
+        & (pts[:, 2] > 0.012)
+        & (pts[:, 2] < obs_z_max)
+        & (cols.mean(axis=1) < 0.24)
+        & (norm_sat < 0.060)
     )
-    obs_pts = pts[obs_mask]
+    obs_pts, _ = _spatial_cluster_filter(pts[obs_mask], nrm[obs_mask], radius=0.09)
+    if len(obs_pts) < 15:
+        obs_pts = np.zeros((0, 3), dtype=np.float32)
 
     return SegmentedCloud(
         target_obj=obj_pts,

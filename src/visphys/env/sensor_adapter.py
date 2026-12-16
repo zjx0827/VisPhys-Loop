@@ -83,10 +83,10 @@ def _read_robot_encoder(
     for jn in j_names:
         jid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, jn)
         vals.append(float(data.qpos[model.jnt_qposadr[jid]]))
-    xyz = base0 + np.array(vals[:3], dtype=np.float32) + rng.normal(0.0, 0.0008, size=3).astype(np.float32)
-    rot = np.array(vals[3:6], dtype=np.float32) + rng.normal(0.0, 0.0025, size=3).astype(np.float32)
-    # Finger opening width with realistic compliant silicone-pad & backlash uncertainty (~3.2 mm)
-    aperture = float(max(0.0, 2.0 * (0.028 - 0.5 * (vals[6] + vals[7])) + rng.normal(0.0, 0.0032)))
+    xyz = base0 + np.array(vals[:3], dtype=np.float32) + rng.normal(0.0, 0.0014, size=3).astype(np.float32)
+    rot = np.array(vals[3:6], dtype=np.float32) + rng.normal(0.0, 0.0060, size=3).astype(np.float32)
+    # Finger opening width with realistic compliant silicone-pad & backlash uncertainty (~5.2 mm)
+    aperture = float(max(0.0, 2.0 * (0.028 - 0.5 * (vals[6] + vals[7])) + rng.normal(0.0, 0.0052)))
     return np.concatenate([xyz, rot, np.array([aperture], dtype=np.float32)], axis=0)
 
 

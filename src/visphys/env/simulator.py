@@ -30,6 +30,7 @@ class VisPhysSim:
         self.sensor = MuJoCoSensorAdapter(width=320, height=240, noise_cfg=noise_cfg, seed=cfg.seed)
         self.last_cmd = np.array([-0.22, -0.28, 0.34, 0.0, 0.0, 0.0, 0.056], dtype=np.float32)
         self.last_skill = "idle"
+        self.last_move_obj_cab_hit: bool = False
         self.reset()
 
     def reset(self, open_low_q: float = 0.0, open_high_q: float = 0.0) -> None:
@@ -46,7 +47,20 @@ class VisPhysSim:
     def move_to(self, world_pos: tuple[float, float, float],
                 euler_xyz: tuple[float, float, float] = (0.0, 0.0, 0.0),
                 finger_ctrl: float = -0.020, steps: int = 180,
-                skill_token: str = "move") -> None:
+                skill_token: str = "move",
+                track_obj_cab_collision: bool = False) -> None:
+        self.last_move_obj_cab_hit = False
+        obj_ids: set[int] = set()
+        cab_ids: set[int] = set()
+        if track_obj_cab_collision:
+            for name in ("obj_main", "obj_stem", "obj_flange"):
+                gid = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_GEOM, name)
+                if gid >= 0:
+                    obj_ids.add(gid)
+            for name in ("cab_mid", "cab_top", "cab_lip", "cab_overhang"):
+                gid = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_GEOM, name)
+                if gid >= 0:
+                    cab_ids.add(gid)
         rel = np.array(world_pos, dtype=np.float32) - self.BASE0
         target_ctrl = np.array([
             float(np.clip(rel[0], -0.68, 0.68)),
@@ -64,6 +78,13 @@ class VisPhysSim:
             alpha = min(1.0, (i + 1) / ramp)
             self.data.ctrl[:] = (1.0 - alpha) * start_ctrl + alpha * target_ctrl
             mujoco.mj_step(self.model, self.data)
+            if track_obj_cab_collision and not self.last_move_obj_cab_hit:
+                for ci in range(self.data.ncon):
+                    con = self.data.contact[ci]
+                    g1, g2 = int(con.geom1), int(con.geom2)
+                    if (g1 in obj_ids and g2 in cab_ids) or (g2 in obj_ids and g1 in cab_ids):
+                        self.last_move_obj_cab_hit = True
+                        break
         aperture = float(max(0.0, 2.0 * (0.028 - finger_ctrl)))
         self.last_cmd = np.array([*world_pos, *euler_xyz, aperture], dtype=np.float32)
         self.last_skill = skill_token

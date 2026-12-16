@@ -29,6 +29,8 @@ class SceneConfig:
     jam_block_pos_q: float | None = None  # >0 places rigid stop block inside drawer rail
     jam_block_visible: bool = False  # places visible block in front/inside opening
     jam_side_sign: float = -1.0  # -1.0 = -X side (visible to ext_cam), +1.0 = +X side (occluded)
+    overhang_depth_m: float = 0.0  # forward overhanging upper shelf blocking vertical insertion
+    table_obstacle_pos: tuple[float, float] | None = None  # tabletop obstacle blocking topple
     kp_scale: float = 1.0
     seed: int = 0
     extra: dict[str, Any] = field(default_factory=dict)
@@ -163,6 +165,19 @@ def build_scene_xml(cfg: SceneConfig) -> str:
     mid_z = d_floor_z + clr + 0.008  # underside at d_floor_z + clr + 0.003
     top_z = mid_z + clr + 0.018
     dh_z = mid_z + 0.008
+    overhang_xml = ""
+    if cfg.overhang_depth_m > 0.01:
+        ov_y = -0.135 - cfg.overhang_depth_m * 0.5
+        ov_z = mid_z + 0.084
+        ov_wx = 0.26 if cfg.cabinet_style == "side2" else 0.16
+        overhang_xml = (
+            f'<geom name="cab_overhang" type="box" pos="0 {ov_y:.4f} {ov_z:.4f}" '
+            f'size="{ov_wx:.2f} {cfg.overhang_depth_m * 0.5:.4f} 0.008" rgba="0.42 0.30 0.20 1"/>'
+        )
+    table_obs_xml = ""
+    if cfg.table_obstacle_pos is not None:
+        tx_o, ty_o = cfg.table_obstacle_pos
+        table_obs_xml = f'<geom name="table_obs" type="box" pos="{tx_o:.4f} {ty_o:.4f} 0.055" size="0.032 0.014 0.055" rgba="0.18 0.16 0.16 1"/>'
     lip_xml = ""
     if lip > 0.001:
         lip_top = d_floor_z + clr
@@ -199,6 +214,7 @@ def build_scene_xml(cfg: SceneConfig) -> str:
       <geom name="cab_mid_v"  type="box" pos="0.0 0 {mid_z*0.5:.4f}" size="0.006 0.14 {mid_z*0.5:.4f}" rgba="0.45 0.35 0.25 1"/>
       <geom name="cab_right"  type="box" pos="0.255 0 {mid_z*0.5:.4f}" size="0.006 0.14 {mid_z*0.5:.4f}" rgba="0.45 0.35 0.25 1"/>
       <geom name="cab_back"   type="box" pos="0 0.135 {mid_z*0.5:.4f}" size="0.26 0.006 {mid_z*0.5:.4f}" rgba="0.45 0.35 0.25 1"/>
+      {overhang_xml}
       {jam_xml}
       <body name="drawer_low" pos="-0.125 0 0.015">
         <joint name="drawer_low_slide" type="slide" axis="0 -1 0" range="0.0 0.24" damping="6.0"/>
@@ -231,6 +247,7 @@ def build_scene_xml(cfg: SceneConfig) -> str:
       <geom name="cab_right"  type="box" pos="0.155 0 {top_z*0.5:.4f}" size="0.005 0.14 {top_z*0.5:.4f}" rgba="0.45 0.35 0.25 1"/>
       <geom name="cab_back"   type="box" pos="0 0.135 {top_z*0.5:.4f}" size="0.16 0.005 {top_z*0.5:.4f}" rgba="0.45 0.35 0.25 1"/>
       {lip_xml}
+      {overhang_xml}
       {ext_top}
       {jam_xml}
       <body name="drawer_low" pos="0 0 0.015">
@@ -275,6 +292,7 @@ def build_scene_xml(cfg: SceneConfig) -> str:
     <camera name="top_cam" pos="0.05 -0.22 0.78" xyaxes="1 0 0 0 0.97 0.22" fovy="58"/>
 
     <geom name="table" type="plane" pos="0 0 0" size="1.5 1.5 0.05" rgba="0.82 0.80 0.76 1"/>
+    {table_obs_xml}
     {cab_xml}
     <body name="bottle" pos="{ox:.4f} {oy:.4f} {hz + 0.001:.4f}">
       <freejoint name="bottle_free"/>

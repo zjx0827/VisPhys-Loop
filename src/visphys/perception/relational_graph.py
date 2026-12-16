@@ -124,7 +124,7 @@ def build_relational_graph(seg: SegmentedCloud, obs: Observation, n_pts: int = 1
         ((seg.cabinet_frame, None), (seg.gripper, ee_pos)),      # 2: distractor_part
         ((seg.target_part, None), (seg.target_obj, None)),       # 3: cabinet_frame
         ((seg.target_obj, None), (seg.target_part, None)),       # 4: gripper
-        ((seg.target_part, None), (seg.cabinet_frame, None)),    # 5: cavity_obstacle
+        ((seg.target_part, None), (seg.target_obj, None)),       # 5: cavity_obstacle
     ]
 
     patches = np.zeros((NUM_NODES, n_pts, 12), dtype=np.float32)
@@ -148,7 +148,7 @@ def build_relational_graph(seg: SegmentedCloud, obs: Observation, n_pts: int = 1
                 rel_c[0], rel_c[1], rel_c[2],
                 ext[0], ext[1], ext[2],
                 vis, has,
-                zmin - float(ee_pos[2]), zmax - float(ee_pos[2]),
+                zmin, zmax,
             ], dtype=np.float32)
             p10_y = float(np.percentile(pts[:, 1], 10))
             p10_z = float(np.percentile(pts[:, 2], 10))

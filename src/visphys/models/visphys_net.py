@@ -159,28 +159,21 @@ class VisPhysNet(nn.Module):
         self.head_term = nn.Linear(192, len(TERMINATION_CLASSES))
         self.head_suff = nn.Linear(192, 1)  # logit for SUFFICIENT vs INSUFFICIENT_EVIDENCE
 
-        # Pre-execution skill-chain feasibility head (V_pre)
-        self.chain_emb = nn.Embedding(len(SKILL_CHAINS), 64)
-        self.vpre_node_proj = nn.Sequential(
-            nn.Linear(dim, 32),
-            nn.LayerNorm(32),
-            nn.GELU(),
-        )
-        self.vpre_edge_enc = nn.Sequential(
-            nn.Linear(NUM_NODES * NUM_NODES * edge_dim, 64),
-            nn.LayerNorm(64),
-            nn.GELU(),
-        )
+        # Pre-execution skill-chain feasibility head (V_pre) via chain-conditioned cross-attention
+        self.chain_emb = nn.Embedding(len(SKILL_CHAINS), dim)
+        self.vpre_key = nn.Linear(dim, dim)
+        self.vpre_val = nn.Linear(dim, dim)
         self.vpre_head = nn.Sequential(
-            nn.Linear(NUM_NODES * 32 + 64 + 64, 192),
-            nn.LayerNorm(192),
+            nn.Linear(dim * 6, 256),
+            nn.LayerNorm(256),
             nn.GELU(),
-            nn.Dropout(0.15),
-            nn.Linear(192, 96),
+            nn.Dropout(0.25),
+            nn.Linear(256, 128),
+            nn.LayerNorm(128),
             nn.GELU(),
         )
-        self.head_chain_succ = nn.Linear(96, 1)
-        self.head_bottleneck = nn.Linear(96, 4)  # 0:grasp, 1:insert, 2:release/closure, 3:none
+        self.head_chain_succ = nn.Linear(128, 1)
+        self.head_bottleneck = nn.Linear(128, 4)  # 0:grasp, 1:insert, 2:release/closure, 3:none
 
     def encode_graph(self, patches: torch.Tensor, meta: torch.Tensor, edges: torch.Tensor) -> torch.Tensor:
         """Encode one graph snapshot: (B, N, P, 12), (B, N, 10), (B, N, N, 12) -> (B, N, D)."""
@@ -201,12 +194,13 @@ class VisPhysNet(nn.Module):
         proprio_feat: torch.Tensor, # (B, 16)
         skill_id: torch.Tensor,     # (B,)
     ) -> dict[str, torch.Tensor]:
-        b, t, _, _, _ = patches_seq.shape
-        g_list = [
-            self.encode_graph(patches_seq[:, k], meta_seq[:, k], edges_seq[:, k])
-            for k in range(t)
-        ]
-        g0, g1, g2 = g_list[0], g_list[t // 2], g_list[-1]
+        b, t, n, p, c = patches_seq.shape
+        g_all = self.encode_graph(
+            patches_seq.reshape(b * t, n, p, c),
+            meta_seq.reshape(b * t, n, -1),
+            edges_seq.reshape(b * t, n, n, -1),
+        ).reshape(b, t, n, self.dim)
+        g0, g1, g2 = g_all[:, 0], g_all[:, t // 2], g_all[:, -1]
         nt = torch.cat([g2, g2 - g0, g2 - g1, node_disp], dim=-1)
         role_temp = self.node_temp_proj(nt).reshape(b, -1)
 
@@ -235,12 +229,32 @@ class VisPhysNet(nn.Module):
         edges_0: torch.Tensor,    # (B, N, N, 12)
         chain_id: torch.Tensor,   # (B,)
     ) -> dict[str, torch.Tensor]:
-        b = patches_0.shape[0]
         g0 = self.encode_graph(patches_0, meta_0, edges_0)
-        nf = self.vpre_node_proj(g0).reshape(b, -1)
-        ef = self.vpre_edge_enc(edges_0.reshape(b, -1))
-        cf = self.chain_emb(chain_id)
-        h = self.vpre_head(torch.cat([nf, ef, cf], dim=-1))
+        cq = self.chain_emb(chain_id)
+        attn = F.softmax(torch.einsum("bd,bnd->bn", cq, self.vpre_key(g0)) / (self.dim ** 0.5), dim=-1)
+        ctx = torch.einsum("bn,bnd->bd", attn, self.vpre_val(g0))
+        h = self.vpre_head(torch.cat([ctx, g0[:, 0], g0[:, 1], g0[:, 3], g0[:, 5], cq], dim=-1))
+        return {
+            "success_logit": self.head_chain_succ(h).squeeze(-1),
+            "bottleneck": self.head_bottleneck(h),
+        }
+
+    def forward_vpre_all_chains(
+        self,
+        patches_0: torch.Tensor,  # (B, N, P, 12)
+        meta_0: torch.Tensor,     # (B, N, 10)
+        edges_0: torch.Tensor,    # (B, N, N, 12)
+    ) -> dict[str, torch.Tensor]:
+        """Score all candidate skill chains in parallel with a single encode_graph pass."""
+        b = patches_0.shape[0]
+        n_chains = len(SKILL_CHAINS)
+        g0 = self.encode_graph(patches_0, meta_0, edges_0)
+        cids = torch.arange(n_chains, device=patches_0.device)
+        cq = self.chain_emb(cids).unsqueeze(0).expand(b, n_chains, -1)
+        attn = F.softmax(torch.einsum("bcd,bnd->bcn", cq, self.vpre_key(g0)) / (self.dim ** 0.5), dim=-1)
+        ctx = torch.einsum("bcn,bnd->bcd", attn, self.vpre_val(g0))
+        g_key = torch.cat([g0[:, 0], g0[:, 1], g0[:, 3], g0[:, 5]], dim=-1).unsqueeze(1).expand(b, n_chains, -1)
+        h = self.vpre_head(torch.cat([ctx, g_key, cq], dim=-1))
         return {
             "success_logit": self.head_chain_succ(h).squeeze(-1),
             "bottleneck": self.head_bottleneck(h),
