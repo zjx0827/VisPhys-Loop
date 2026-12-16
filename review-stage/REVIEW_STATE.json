@@ -1,0 +1,39 @@
+{
+  "round": 2,
+  "stages": [
+    {
+      "round": 1,
+      "stage": "AUTO_REVIEW",
+      "backend": "codex",
+      "model": "gpt-6.3-astra",
+      "reasoning_effort": "xhigh",
+      "session_id": "01a27d29-068a-7040-87ab-e92d0c65c0cc",
+      "score": 4,
+      "max_score": 10,
+      "verdict": "not ready",
+      "confidence": 4,
+      "review_file": "review-stage/AUTO_REVIEW.md"
+    },
+    {
+      "round": 2,
+      "stage": "PAPER_REVIEW",
+      "backend": "codex",
+      "model": "gpt-6.3-astra",
+      "reasoning_effort": "xhigh",
+      "session_id": "01a27d31-c730-74a3-aa98-a7104e2071d4",
+      "score": 5,
+      "max_score": 10,
+      "verdict": "not ready",
+      "confidence": 4,
+      "review_file": "review-stage/PAPER_REVIEW.md",
+      "post_review_polish_applied": [
+        "Fixed unescaped 100% in sec/4_experiments.tex and Markdown bold in sec/1_intro.tex",
+        "Widened Fig. 1 row spacing and clarified RGB visualization vs RGB-D contract",
+        "Updated E1 episode count (3,020 + 120 S7_ext) and 130-pair strict counterfactual check (0.9970 F1 / 0.9923 PairAcc)",
+        "Reconciled 12-D patch feature spec, E3 top-35% vs E4 threshold u>=0.22, and 54x4=216 calibrator rollouts",
+        "Updated Table 1 (PairAcc + Acc G0/G2 criteria, Prop. Fail / Impl. Pass labels), Table 3 (argmax separation), Table 4 (Steps/Succ +0.5 cost, MaskOnly CI)",
+        "Corrected BibTeX titles (RACER, LIBERO-PRO, Guardian) and expanded scripts/audit_paper_numbers.py"
+      ]
+    }
+  ]
+}

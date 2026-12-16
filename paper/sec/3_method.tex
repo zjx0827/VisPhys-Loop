@@ -1,0 +1,83 @@
+\section{Method: \ourmethod}
+\label{sec:method}
+
+\subsection{Non-Privileged Observation \& Graph Extraction}
+\label{sec:contract}
+
+Online verification and planning receive strictly a serialized \texttt{Observation} packet $O_t$ containing calibrated external and wrist RGB-D images, intrinsics/extrinsics, 7-D robot joint/gripper encoder readings, commanded action $a_t$, controller termination flag (\texttt{reached} vs.\ \texttt{blocked}), and task hints.
+Ground-truth simulator structures (\texttt{OfflineGroundTruth}, object coordinates, joint states, contact flags, and segmentation IDs) are excluded from online predictor signatures by construction.
+
+RGB-D frames are back-projected into the robot base frame and segmented without simulator masks using normalized chromaticity cues, spatial proximity clustering, and support-surface height filtering into $N{=}6$ semantic nodes $V_t$: \texttt{target\_obj}, \texttt{target\_part}, \texttt{distractor\_part}, \texttt{cabinet\_frame}, \texttt{gripper}, and \texttt{cavity\_obstacle}.
+For each non-empty node $i$, we sample $P{=}128$ points and form 12-D point-patch features concatenating centered robot-frame coordinates ($3$), estimated surface normals ($3$), and two directed nearest-surface displacement vectors ($3+3$) toward key interacting entities, paired with a 10-D node summary (centroid, extent, point count ratio, presence flag $m_i \in \{0,1\}$, and visibility score).
+Between every ordered pair $(i,j)$, directed edge features $e_{ij} \in \mathbb{R}^{12}$ encode relative centroid offsets, minimum inter-cloud surface clearance, signed axial gaps, and co-presence indicators, forming a task-conditioned 3D relational graph $G_t = (V_t, E_t)$.
+
+\subsection{Shared 3D Relational Encoder (\ournet)}
+\label{sec:encoder}
+
+Both verifiers share a lightweight backbone ($d{=}128$).
+A local surface encoder (\texttt{PointPatchEncoder}, inspired by PointNet++~\cite{qi2017pointnetpp}) applies shared MLPs with max-and-mean pooling over the 128 points per node, gated by point presence $m_i$ and summed with projected node metadata and learnable semantic role embeddings.
+Two 4-head \texttt{EdgeConditionedGraphLayer} blocks update node tokens $X_t \in \mathbb{R}^{N\times d}$ via edge-biased attention weights $\text{softmax}((QK^\top)/\sqrt{d_h} + \phi_{\text{attn}}(E_t))$ and edge-message aggregation $\sum_j \bar{A}_{ij}\phi_{\text{msg}}(E_{t,ij})$~\cite{vaswani2017attention}.
+
+\subsection{Post-Action Interaction Verifier (\texorpdfstring{\vpost}{Vpost})}
+\label{sec:vpost}
+
+Given a 3-frame interaction window $(G_0, G_1, G_2)$ spanning pre-, mid-, and post-action states, proprioceptive vector $q_{\text{prop}} \in \mathbb{R}^{16}$ (encoder deltas, tracking error, blocked flag, target slot), and action skill embedding $s_{\text{emb}} \in \mathbb{R}^{32}$, \vpost computes:
+\begin{equation}
+h^{\text{node}}_i = \phi_{\text{node}}\big([X_{2,i},\; X_{2,i}{-}X_{0,i},\; X_{2,i}{-}X_{1,i},\; \delta_{i}]\big),
+\label{eq:vpost_node}
+\end{equation}
+where $\delta_i \in \mathbb{R}^8$ captures masking-aware inter-frame centroid displacements ($0{\to}2$, $1{\to}2$, and their norms).
+Pairwise edge dynamics $[E_2, E_2{-}E_0, E_2{-}E_1]$ are projected through $\phi_{\text{edge}}$ and fused with node tokens, $q_{\text{prop}}$, and $s_{\text{emb}}$ via a two-layer MLP trunk into five structured prediction heads:
+5-way diagnostic state $D_t$ (\texttt{VALID\_PROGRESS}, \texttt{BENIGN\_CONTACT\_PROGRESS}, \texttt{EMPTY\_GRASP\_OR\_SLIP}, \texttt{WRONG\_PART\_ACTUATION}, \texttt{GEOMETRIC\_JAM}), 6-way event $E_t^{\text{evt}}$, 3-way target-relation change $R_t$, 3-way termination semantics $T_t$, and scalar observation sufficiency logit $\text{suff}_t$ separating identifiable states from occluded \suffic.
+Unless noted (as in the \texttt{E3} active-view protocol), \texttt{E1} training and evaluation fuse external and wrist clouds (\texttt{include\_wrist=True}).
+Probabilities are temperature-calibrated~\cite{guo2017calibration} on validation split \texttt{S0\_val} ($T_{\text{post}}$).
+
+\subsection{Pre-Execution Chain Verifier (\texorpdfstring{\vpre}{Vpre})}
+\label{sec:vpre}
+
+Before execution, \vpre takes only initial graph embeddings $X_0 = \text{EncodeGraph}(G_0)$ and scores all $K{=}4$ same-goal skill chains $\{\mathcal{C}_k\}_{k=0}^3$ (\texttt{Direct-Grasp-Place}, \texttt{Topple-and-Regrasp}, \texttt{In-Hand-Reorient}, \texttt{Clearance-Detour}) in one parallel pass:
+\begin{equation}
+\alpha_{k} = \text{softmax}\!\left(\frac{c_k^\top K_{\text{pre}}(X_0)}{\sqrt{d}}\right), \quad z_k = \alpha_k V_{\text{pre}}(X_0),
+\label{eq:vpre_attn}
+\end{equation}
+concatenating chain context $z_k$ with key entity tokens (\texttt{target\_obj}, \texttt{target\_part}, \texttt{cabinet\_frame}, \texttt{cavity\_obstacle}) and chain embedding $c_k$ to predict calibrated chain executability $\hat{p}_{\text{pre}}(\mathcal{C}_k)$ (using validation temperature $T_{\text{pre}}$) and a 4-way bottleneck stage logit (grasp, insert, closure, none).
+
+\subsection{Active View, Calibration \& Belief Revision}
+\label{sec:loop}
+
+\paragraph{Uncertainty-Gated Active Wrist View}
+Starting from external RGB-D only, we compute predictive uncertainty
+\begin{equation}
+u_t = \tfrac{1}{2}\big(1 - \sigma(\text{suff}_t)\big) + \tfrac{1}{2}\frac{H(\hat{p}_{\text{ext}})}{\log 5}.
+\label{eq:unc}
+\end{equation}
+In standalone active-perception evaluation (\texttt{E3}), we sweep observation budgets by substituting active wrist-fused predictions on the highest-uncertainty fraction (\eg, top 35\%) of episodes.
+In closed-loop \texttt{E4} rollouts, wrist observations are already used for grasp verification and post-closure RGB-D observables, while additional active closure-view fusion $\hat{p}_{\text{fus}} = \frac{1}{2}(\hat{p}_{\text{ext}} + \hat{p}_{\text{act}})$ triggers at fixed threshold $u_t \ge 0.22$ (\texttt{NoActiveView} disables only this closure fusion).
+
+\paragraph{Source-Calibrated Closed-Loop Verifier}
+Counterfactual \texttt{E1} episodes evaluate empty drawers whereas full skill chains close drawers containing grasped objects, causing covariate shift when thresholding raw \texttt{E1} \vpost closure logits (unadapted thresholded closure checking reaches $0.4241$ E2E success with $0.0926$ unnecessary aborts).
+Without touching any test/OOD data, we fit a 9-feature logistic verifier on $54$ disjoint \texttt{S0\_train} closed-loop scenes ($\times 4$ chains $= 216$ rollouts) combining frozen \vpost outputs ($p_{\text{fail}}^{\text{grasp}}, p_{\text{fail}}^{\text{close}}, \sigma(\text{suff})$) with six non-privileged RGB-D postconditions from initial and post-closure segmentations: $\log(1{+}n_{\text{out}})$ (points outside observed cabinet envelope), drawer protrusion relative to cabinet front, drawer closing travel, object visibility ratio, encoder error, and \texttt{blocked} flag.
+A Neyman-Pearson threshold $\tau_{\text{cal}}$ is selected strictly via 5-fold out-of-fold quantile (10th percentile of successful \texttt{S0\_train} rollouts, clamped to $[0.35, 0.52]$).
+
+\paragraph{Episodic Retry \& Stage-Conditioned Reweighting}
+Across up to $K_{\max}{=}3$ attempts from the reset initial scene (Algorithm~\ref{alg:loop}), if verification fails ($\hat{p}_{\text{ok}} < \tau_{\text{cal}}$), the controller infers bottleneck stage $s_t \in \{\text{grasp}, \text{insert}, \text{close}\}$ from enclosure ($n_{\text{out}} \ge 20$) and \vpost grasp diagnostics, excludes all tried chains, and multiplies remaining candidate scores by tempered Laplace-smoothed transition lifts $(\Lambda_{c_t, s_t})^\beta$ fitted solely on \texttt{S0\_train} ($\beta{=}0.75$ selected on \texttt{S0\_val}; independent of diagnostic class label).
+
+\begin{algorithm}[t]
+\caption{\ourmethod Closed-Loop Episodic Execution}
+\label{alg:loop}
+\begin{algorithmic}[1]
+\REQUIRE Initial RGB-D $O_0$, candidate chains $\{\mathcal{C}_k\}_{k=0}^3$, cap $K_{\max}{=}3$
+\STATE Extract $G_0 \gets \text{SegmentAndBuild}(O_0)$; initialize belief $b_0 \gets \hat{p}_{\text{pre}}(G_0)$
+\STATE Record observed cabinet bounds $B_0$ from \texttt{cabinet\_frame} in $G_0$
+\FOR{$t = 1$ to $K_{\max}$}
+    \STATE Select $c_t \gets \argmax_{k \notin \text{Tried}} b_{t-1}[k]$; execute chain $\mathcal{C}_{c_t}$ from reset initial scene
+    \STATE Evaluate external \vpost on $(G_{\text{prep}}, G_{\text{mid}}, G_{\text{end}})$; if $u_t \ge 0.22$, fuse wrist view $\hat{p}_{\text{fus}}$
+    \STATE Compute source-calibrated verifier score $\hat{p}_{\text{ok}}$ from \vpost + RGB-D postconditions vs.\ $B_0$
+    \IF{$\hat{p}_{\text{ok}} \ge \tau_{\text{cal}}$}
+        \RETURN \texttt{ACCEPT}
+    \ENDIF
+    \STATE Mark $\text{Tried} \gets \text{Tried} \cup \{c_t\}$; infer stage $s_t \in \{\text{grasp}, \text{insert}, \text{close}\}$
+    \STATE Reweight $b_t[k] \propto b_{t-1}[k] \cdot (\Lambda_{c_t, s_t, k})^\beta$ for $k \notin \text{Tried}$ ($\beta{=}0.75$)
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}

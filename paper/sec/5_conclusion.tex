@@ -1,0 +1,12 @@
+\section{Conclusion and Limitations}
+\label{sec:conclusion}
+
+We presented \ourmethod, a lightweight, non-privileged 3D relational visual-physical verification framework anchored on \ournet ($116.02$\,MB VRAM, $\approx 5$\,ms inference).
+Across a matched-counterfactual benchmark (\texttt{P1--P6}, \texttt{S0--S7\_ext}) and 180 hard OOD closed-loop scenes, \vpost achieves $0.9920$ macro-F1 on unseen-geometry counterfactuals ($0.9970$ on the strictly matched 130-pair subset; $0.9978$ on \texttt{S7\_ext}) while separating benign expected contact from geometric jams, and closed-loop verification with persistent retry exclusion yields $0.4518$ end-to-end success ($+9.07$\,pp over open-loop \vpre, $+7.22$\,pp over stateless replanning).
+
+\paragraph{Limitations \& Scope}
+Our evaluation carries four explicit boundaries:
+(1) All experiments run in MuJoCo simulation; physical hardware validation under unstructured lighting and unmodeled compliance remains future work.
+(2) Full 3D relational edges lose ground to 2D RGB-D CNNs and graph-free encoders under strong extrinsic jitter (\texttt{S5\_sensor}), motivating jitter-robust or feature-space relational edges.
+(3) Closed-loop evaluation employs a 9-feature \texttt{S0\_train} linear calibrator ($54\times 4{=}216$ rollouts) to bridge counterfactual-to-chain covariate shift ($0.9062$ OOD AUROC; unadapted closure check achieves $0.4241$ with $0.0926$ false aborts) and executes episodic retries from reset initial scenes rather than mid-trajectory continuation after dropped objects.
+(4) Stage-conditioned empirical Bayes reweighting matches rather than surpasses exclusion masking ($0.4518$ vs.\ $0.4537$), pointing toward richer multi-step belief tracking over occluded geometry.

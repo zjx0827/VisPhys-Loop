@@ -1,17 +1,58 @@
-\clearpage
-\setcounter{page}{1}
-\maketitlesupplementary
+\section{Supplementary Material}
+\label{sec:suppl}
 
+\subsection{Detailed Counterfactual Pair Breakdown (\texttt{S2\_geom})}
+Table~\ref{tab:suppl_pairs} lists matched-pair accuracy on \texttt{S2\_geom} broken down across all six counterfactual families (\texttt{P1--P6}, $50$ identifiable episodes each).
+The generator targets matching skill token, controller status, and end-effector displacement within $5$\,mm ($130/150$ pairs meet strict criteria; $19$ exceed $5$\,mm, $3$ differ in controller status, and $1$ \texttt{P5} pair shares label).
+\ournet solves \texttt{P1} (benign end-stop vs.\ jam) and \texttt{P4} (stable vs.\ slip) at $1.00$, outperforming engineered 3D features (\texttt{B5\_MLP}: $0.72$ on \texttt{P1} and \texttt{P5}) and 2D RGB-D CNNs (\texttt{B7}: $0.32$ on \texttt{P3} wrong-part actuation).
 
-\section{Rationale}
-\label{sec:rationale}
-% 
-Having the supplementary compiled together with the main paper means that:
-% 
-\begin{itemize}
-\item The supplementary can back-reference sections of the main paper, for example, we can refer to \cref{sec:intro};
-\item The main paper can forward reference sub-sections within the supplementary explicitly (e.g. referring to a particular experiment); 
-\item When submitted to arXiv, the supplementary will already included at the end of the paper.
-\end{itemize}
-% 
-To split the supplementary pages from the main paper, you can use \href{https://support.apple.com/en-ca/guide/preview/prvw11793/mac#:~:text=Delete%20a%20page%20from%20a,or%20choose%20Edit%20%3E%20Delete).}{Preview (on macOS)}, \href{https://www.adobe.com/acrobat/how-to/delete-pages-from-pdf.html#:~:text=Choose%20%E2%80%9CTools%E2%80%9D%20%3E%20%E2%80%9COrganize,or%20pages%20from%20the%20file.}{Adobe Acrobat} (on all OSs), as well as \href{https://superuser.com/questions/517986/is-it-possible-to-delete-some-pages-of-a-pdf-document}{command line tools}.
+\begin{table}[h]
+\centering
+\caption{\textbf{Per-Pair Matched-Pair Accuracy on Unseen \texttt{S2\_geom}.} Pairs target matched controller status and displacement across variants A and B.}
+\label{tab:suppl_pairs}
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Pair Family & \ournet & B5 MLP & B7 RGBD-CNN & Metadata \\
+\midrule
+P1 Endstop vs.\ Jam & \textbf{1.00} & 0.72 & \textbf{1.00} & 0.24 \\
+P2 Grasp vs.\ Nudge & \textbf{1.00} & 0.96 & 0.92 & 0.36 \\
+P3 Target vs.\ Wrong Part & \textbf{0.96} & 0.80 & 0.32 & 0.24 \\
+P4 Stable vs.\ Slip & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & 0.28 \\
+P5 Support vs.\ Rim Jam & \textbf{0.96} & 0.72 & 0.72 & 0.28 \\
+P6 Occluded Active & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & 0.32 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Full E5 Ablation Numbers (\texttt{S2\_geom} \& \texttt{S5\_sensor})}
+Table~\ref{tab:suppl_e5} reports three-seed means and standard deviations for architecture ablations across both clean unseen geometry (\texttt{S2\_geom}) and noisy extrinsic jitter (\texttt{S5\_sensor}).
+
+\begin{table}[h]
+\centering
+\caption{\textbf{E5 Component Ablations (3-Seed Mean $\pm$ Std).} Graph edges boost clean \texttt{S2\_geom} F1 ($+2.56$\,pp), whereas removing explicit 3D edges improves resilience under severe \texttt{S5\_sensor} extrinsic jitter.}
+\label{tab:suppl_e5}
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Variant & E1 S2\_geom F1 & E1 S5\_sensor F1 & E2 S2 Top-1 Exec \\
+\midrule
+\ournet Full & .9920 $\pm$ .0001 & .8505 $\pm$ .0089 & \textbf{.3796 $\pm$ .0346} \\
+Indep.\ Encoders & \textbf{.9936 $\pm$ .0036} & .8414 $\pm$ .0232 & .3766 $\pm$ .0286 \\
+No Rel.\ Graph & .9664 $\pm$ .0093 & \textbf{.9003 $\pm$ .0169} & .3704 $\pm$ .0151 \\
+No Cross-Surface & .9909 $\pm$ .0033 & .8841 $\pm$ .0135 & .3735 $\pm$ .0116 \\
+Two-Frame Only & .9903 $\pm$ .0025 & .8951 $\pm$ .0289 & .3642 $\pm$ .0190 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Closed-Loop Calibrator \& Transition Lifts}
+The \texttt{S0\_train} closed-loop logistic calibrator ($\tau_{\text{cal\_mean}}{=}0.4152$, fitted on 54 scenes $\times$ 4 chains $= 216$ rollouts) combines frozen \vpost predictions with six non-privileged RGB-D observables ($\log(1{+}n_{\text{out}})$, drawer protrusion, closing travel, visibility ratio, encoder error, \texttt{blocked} flag), achieving $0.9062 \pm 0.0089$ zero-shot OOD AUROC across Seeds \{42, 137, 2026\} ($0.9149$, $0.9097$, $0.8940$).
+Empirical Bayes conditional lifts $\Lambda_{c_t, s_t, c_k}$ (Laplace $\alpha{=}2.0$) are fitted solely on \texttt{S0\_train} ($N{=}540$ scenes): when \texttt{Direct-Grasp-Place} fails at insertion, \texttt{Clearance-Detour} receives lift $1.22\times$ (\texttt{Topple} $0.25\times$); when \texttt{Direct} fails at closure, \texttt{Topple} receives lift $1.43\times$ (\texttt{Detour} $0.68\times$).
+Exponent $\beta{=}0.75$ was selected strictly on \texttt{S0\_val} ($N{=}72$), improving 3-seed validation recovery from $0.5972$ ($\beta{=}0$) to $0.6111$ ($\beta{=}0.75$, matching $100\%$ of oracle).

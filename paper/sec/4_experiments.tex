@@ -1,0 +1,181 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Benchmarks, Splits \& Pre-Registered Audits}
+\label{sec:setup}
+
+We evaluate in MuJoCo~4.1.0~\cite{todorov2012mujoco} on an 8\,GB RTX~5060 GPU across three seeds (\{42, 137, 2026\}).
+In \textbf{Track~A (E1)}, $3{,}020$ episodes (\texttt{P1--P6}) span \texttt{S0\_train} (1,200), \texttt{S0\_val} (260), \texttt{S0\_test} (260), \texttt{S1\_inst} unseen instances (260), \texttt{S2\_geom} unseen geometries/tight clearances (325: 300 identifiable, 25 occluded-unidentifiable), \texttt{S3\_comp} compositional cabinet/slot shifts (195), \texttt{S5\_sensor} harsh sensor noise (260: $\sigma_d{=}0.004$\,m$^2$ quadratic depth noise, 3\% hole dropout, 15\% edge drop, $0.8$\,cm / $0.015$\,rad extrinsic jitter), and \texttt{S6\_dyn} friction/mass/damping shifts (260), plus \texttt{S7\_ext} (120 E1 episodes, 72 E2 scenes), a held-out synthetic geometry distribution sampled from the same simulator framework ($3{,}140$ E1 episodes total).
+\textbf{Track~B (E2)} scores all 4 skill chains across 9 hard sub-families (\texttt{identical\_bbox\_concavity}, \texttt{lip\_overhang\_entry}, \texttt{finger\_clearance\_tight}, \texttt{wrist\_housing\_overhang}, \texttt{orientation\_narrow\_passage}, \texttt{rear\_cavity\_obstruction}, \texttt{tall\_closure\_interference}, plus \texttt{all\_succeed} / \texttt{all\_fail} controls).
+
+Table~\ref{tab:gates} reconciles every pre-registered integrity test (\texttt{G0}) and Go/No-Go gate (\texttt{G1--G6}), separating original proposal targets from implemented criteria and failing checks.
+By code signature, \texttt{OfflineGroundTruth} is never passed to predictor functions and offline observation replay yields zero variance.
+However, \texttt{G0\_metadata\_veto\_all\_splits} evaluates \texttt{False}: while \texttt{MetadataOnly} accuracy remains below $0.58$ on \texttt{S0--S6} ($0.468$--$0.552$), its matched-pair accuracy (0.3167 on S0, 0.2867 on S2, 0.2889 on S3) exceeds the strict $0.28$ cutoff on three splits while passing on S1 (0.2083), S5 (0.2500), and S6 (0.2250).
+Both \texttt{G2} ($+5.34$\,pp F1 vs.\ $+8$\,pp proposal target, where \texttt{B5\_MLP} already reaches $0.9386$) and \texttt{G4} ($+7.22$\,pp 3-seed mean vs.\ $+8$\,pp proposal target) miss their original proposal thresholds while passing their implemented evaluation criteria.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Reconciliation of Pre-Registered Gates \& Integrity Audits.} Proposal targets vs.\ implemented evaluation criteria and observed outcomes.}
+\label{tab:gates}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+Gate & Proposal / Implemented Criterion & Observed Outcome & Audit Status \\
+\midrule
+G0 Replay & Exact offline log replay ($\Delta{<}10^{-6}$, all finite) & Offline \texttt{Observation} replay passes ($\Delta{=}0.0$) & Pass \\
+G0 Invariance & Perturb GT state with zero output change & Structural signature exclusion verified; GT unused online & Signature Pass \\
+G0 MetaVeto & Metadata PairAcc $\le 0.28$ and Acc $\le 0.58$ on all splits & Acc $\le 0.552$ all splits; PairAcc $\le 0.25$ on S1/S5/S6; $0.287$--$0.317$ on S0/S2/S3 & \textbf{Failed (Partial)} \\
+G1 Identif. & S2 identifiable macro-F1 $\ge 0.85$ & S2 F1 $= 0.9920$ (PairAcc $0.9867$); strict 130-pair $0.9970$ / $0.9923$ & Pass \\
+G2 vs.\ Base & Proposal: $+8$\,pp F1 / Impl.: $\ge +4.5$\,pp F1 \& $\ge +8$\,pp PairAcc & $+5.34$\,pp F1 ($+12.00$\,pp PairAcc) over B5\_MLP ($0.9386$ / $0.8667$) & \textbf{Prop.\ Fail / Impl.\ Pass} \\
+G3 Pre-Exec & $\ge +8$\,pp Top-1 Exec vs.\ STAP \& SweptVol (S2\_geom) & $+8.33$\,pp STAP ($p{=}0.0243$ med.) / $+9.26$\,pp SweptVol ($p{=}0.0059$ med.) & Narrow Pass \\
+G4 Closed & Proposal: $+8$\,pp / Impl.: $>$ Stateless, McNemar $p{<}0.05$ & $+7.22$\,pp 3-seed mean; $+7.78$\,pp median seed ($p{=}0.0066$) & \textbf{Prop.\ Fail / Impl.\ Pass} \\
+G5 OOD & Full $>$ \vpre-Only on S2\_geom, S5\_sensor, S6\_dyn & $+10.19$ / $+8.64$ / $+8.02$\,pp across S2 / S5 / S6 & Pass \\
+G6 Loop & $\ge +8$\,pp E2E vs.\ \vpre-Only, \vpost-Only, RuleBased & $+9.07$ / $+18.88$ / $+9.62$\,pp (3-seed mean) & Pass \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
+
+\subsection{Track A (E1): Counterfactual Interaction Verification}
+\label{sec:e1}
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{E1 Post-Action Interaction Verification Across 7 Splits (\texttt{P1--P6}, Identifiable Events).} Cells report Macro-F1 / Matched-Pair Accuracy; \ournet uses fused external+wrist RGB-D (3-seed mean). On harsh \texttt{S5\_sensor}, 2D RGB-D CNN leads.}
+\label{tab:e1}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+Method & S0\_test (240) & S1\_inst (240) & S2\_geom (300) & S3\_comp (180) & S5\_sensor (240) & S6\_dyn (240) & S7\_ext (120) \\
+\midrule
+B1 ControllerOnly & 0.2667 / 0.000 & 0.2667 / 0.000 & 0.2619 / 0.000 & 0.2667 / 0.000 & 0.2667 / 0.000 & 0.2506 / 0.008 & 0.2667 / 0.000 \\
+B3 CoMotionResidual & 0.9133 / 0.825 & 0.9165 / 0.833 & 0.8801 / 0.727 & 0.9068 / 0.789 & 0.5904 / 0.358 & 0.8102 / 0.650 & 0.8898 / 0.800 \\
+B4 DiMuReStyle~\cite{yi2026dimure} & 0.9520 / 0.883 & 0.9596 / 0.900 & 0.9097 / 0.827 & 0.9005 / 0.811 & 0.7137 / 0.542 & 0.9109 / 0.842 & 0.9396 / 0.883 \\
+B5 HistGBDT (3D Feat) & 0.9933 / 0.983 & 0.9958 / 0.992 & 0.9293 / 0.853 & 0.9766 / 0.944 & 0.7469 / 0.517 & 0.9241 / 0.867 & 0.9355 / 0.850 \\
+B5 MLP (3D Feat) & 0.9967 / 0.992 & \textbf{1.0000 / 1.000} & 0.9386 / 0.867 & 0.9822 / 0.956 & 0.8268 / 0.608 & 0.9421 / 0.900 & 0.9933 / 0.983 \\
+B6 RGB 2-Frame CNN & --- & --- & 0.8564 / 0.847 & --- & 0.8537 / \textbf{0.850} & --- & --- \\
+B7 RGBD 2-Frame CNN & --- & --- & 0.8757 / 0.827 & --- & \textbf{0.8746} / 0.833 & --- & --- \\
+B8 Generic PointNet & --- & --- & 0.9249 / 0.860 & --- & 0.5080 / 0.292 & --- & --- \\
+MetadataOnly Control & 0.5523 / 0.317 & 0.4682 / 0.208 & 0.5343 / 0.287 & 0.5498 / 0.289 & 0.5387 / 0.250 & 0.5120 / 0.225 & 0.5790 / 0.317 \\
+\midrule
+\textbf{\ournet \vpost (Ours)} & \textbf{1.0000 / 1.000} & 0.9986 / 0.997 & \textbf{0.9920 / 0.987} & \textbf{1.0000 / 1.000} & 0.8505 / 0.708 & \textbf{0.9653 / 0.933} & \textbf{0.9978 / 0.994} \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig2_e1_vpost_results.pdf}
+    \caption{\textbf{Track A (E1): Counterfactual Performance Across Splits \& Pair Types.} \textbf{(a)} Matched-pair accuracy across \texttt{S0--S7\_ext} (dashed line marks the $0.28$ metadata ceiling). \textbf{(b)} Per-pair \texttt{S2\_geom} accuracy (\texttt{P1--P6}): \ournet preserves $0.96$--$1.00$ across every pair type, whereas engineered features drop to $0.72$ on \texttt{P1} and \texttt{P5} and RGB-D CNN drops to $0.32$ on \texttt{P3}.}
+    \label{fig:e1}
+\end{figure*}
+
+Table~\ref{tab:e1} and Fig.~\ref{fig:e1} summarize \texttt{E1} results across 11 baselines.
+On unseen geometry \texttt{S2\_geom}, \ournet achieves \textbf{0.9920 $\pm$ 0.0001} macro-F1, \textbf{0.9933} accuracy, \textbf{0.9867} matched-pair accuracy, \textbf{0.0064} ECE, and \textbf{0.0017} AURC, with $0.0000$ false-intervention rate and $0.0133$ missed-jam rate.
+Across the 150 identifiable \texttt{S2\_geom} pairs, 130 satisfy exact matching ($<5$\,mm end-effector displacement delta, matching \texttt{blocked} status, distinct diagnostic labels; 19 differ by $>5$\,mm, 3 differ in status, and 1 \texttt{P5} pair shares label); on that strict 130-pair sensitivity subset, \ournet achieves \textbf{0.9970 $\pm$ 0.0000} F1 and \textbf{0.9923 $\pm$ 0.0000} pair accuracy.
+Over \texttt{B5\_MLP} (0.9386 F1 / 0.8667 pair acc), \ournet gains $+5.34$\,pp F1 and $+12.00$\,pp pair accuracy; on the median-E1 seed (0.9921 F1 / 0.9933 acc), paired accuracy gains are $+0.0600$ (95\% CI $[0.0333, 0.0900]$, McNemar $p{=}4{\times}10^{-5}$), with significant gains over \texttt{B5\_HistGBDT} ($p{=}6{\times}10^{-6}$), \texttt{B7\_RGBD2FrameCNN} ($p{<}10^{-6}$), \texttt{B8\_GenericPointNet} ($p{=}2.1{\times}10^{-5}$), and \texttt{B4\_DiMuReStyle} ($p{<}10^{-6}$).
+On \texttt{S7\_ext}, \ournet maintains \textbf{0.9978 $\pm$ 0.0032} F1 (0.9944 pair acc, 0.0041 ECE).
+
+\paragraph{Robustness Reversal on S5\_sensor}
+Under extreme \texttt{S5\_sensor} calibration noise ($0.8$\,cm / $0.015$\,rad extrinsic jitter plus 15\% edge dropout), \ournet drops to $0.8505$ F1 ($0.7083$ pair acc, $0.1317$ ECE) and trails \texttt{B7\_RGBD2FrameCNN} ($0.8746$ F1 / $0.8333$ pair acc / $0.0148$ ECE) and \texttt{B6\_RGB2FrameCNN} ($0.8537$ / $0.8500$), because rigid extrinsic misalignment corrupts inter-camera 3D cross-surface edge vectors.
+
+\subsection{Track B (E2) \& Active View Disambiguation (E3)}
+\label{sec:e2_e3}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{E2 Pre-Execution Ranking Across Hard Splits (Top-1 Executed Success / Candidate AUROC).} Three-seed means vs.\ E1-selected median seed on \texttt{S2\_geom} and \texttt{S6\_dyn}.}
+\label{tab:e2}
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Method & S2\_geom & S2 Id-BBox & S6\_dyn & S7\_ext \\
+\midrule
+Height / OBB / Swept & .287 / .594 & .083 / .625 & .347 / .556 & .222 / .559 \\
+PerSkill (Liang-style) & .333 / .777 & .250 / .486 & .403 / .807 & --- \\
+STAP~\cite{agia2023stap} & .296 / .767 & .083 / .595 & .347 / .834 & \textbf{.389} / .781 \\
+NonRelational MLP & .343 / \textbf{.804} & \textbf{.333} / .583 & .375 / .832 & .278 / \textbf{.807} \\
+\midrule
+\textbf{\ournet \vpre (3-Seed)} & \textbf{.380} / .798 & .306 / .581 & \textbf{.407 / .853} & .324 / .790 \\
+\quad 3-Seed Argmax (S2 / S7) & .420 & --- & --- & .380 \\
+\quad Median E1-Seed & .426 / .799 & .417 / .595 & .403 / .864 & --- \\
+\midrule
+Oracle Best Chain & .676 / 1.00 & .667 / 1.00 & .681 / 1.00 & .569 / 1.00 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig3_e2_vpre_and_e3_active.pdf}
+    \caption{\textbf{Track B (E2) Pre-Execution Selection \& Track A/C (E3) Active View Disambiguation.} \textbf{(a)} Top-1 executed success across \texttt{S0--S7\_ext}. \textbf{(b)} Active wrist re-observation Pareto curve on \texttt{S2\_geom} comparing uncertainty-gated queries against entropy-only, matched random budget, no re-observation, and same-view wait control (note heuristic \texttt{Visibility\_Threshold} reaches $1.000$ at 0.35 budget on \texttt{S2\_geom}).}
+    \label{fig:e2_e3}
+\end{figure*}
+
+In Track~B (Table~\ref{tab:e2}, Fig.~\ref{fig:e2_e3}a), \vpre achieves $0.3796 \pm 0.0346$ three-seed Top-1 executed success on \texttt{S2\_geom} ($0.4197$ argmax, $0.7979$ AUROC), beating STAP ($0.2963$, $+8.33$\,pp) and observed swept-volume checking ($0.2870$, $+9.26$\,pp).
+On the E1-selected median seed ($0.4259$ executed success), paired scene-level gains reach $+12.96$\,pp over STAP ($p{=}0.0243$), $+13.89$\,pp over swept volume ($p{=}0.0059$), $+9.26$\,pp over Liang-style per-skill PointNet ($p{=}0.0063$), and $+8.33$\,pp over NonRelational MLP ($p{=}0.0490$); these single-seed paired tests supplement rather than establish significance for the 3-seed mean.
+Negative regimes expose three limits: (i) on \texttt{identical\_bbox\_concavity}, NonRelational MLP ($0.3333$) edges \vpre's 3-seed mean ($0.3056$); (ii) on noisy \texttt{S5\_sensor}, \vpre drops ($0.1759$ vs.\ PerSkill $0.3333$); and (iii) on \texttt{S7\_ext}, compositional \texttt{STAP\_ChainProduct} ($0.3889$) leads \vpre ($0.3241$ executed, $0.3796$ argmax), though \vpre exceeds swept volume ($0.2222$) and NonRelational MLP ($0.2778$).
+
+For active re-observation (\texttt{E3}, Fig.~\ref{fig:e2_e3}b), at a 35\% view budget on \texttt{S2\_geom}, \ourmethod lifts matched-pair accuracy from $0.9167$ (\texttt{No\_Reobs}) and $0.9111$ (\texttt{SameView\_WaitControl}) to \textbf{0.9667} ($0.9867$ F1, $0.0139$ AURC vs.\ $0.9763$ F1 / $0.9408$ pair acc for matched-budget \texttt{Random}).
+On \texttt{S5\_sensor}, active wrist views lift F1 from $0.8477$ (\texttt{No\_Reobs}) and $0.8365$ (\texttt{SameView\_Wait}) to \textbf{0.8609} ($0.7292$ pair acc).
+Learned observation sufficiency detects unidentifiable states at $0.8504$ AUROC vs.\ $0.6831$ for entropy alone on noisy \texttt{S5\_sensor}, whereas on cleaner \texttt{S2\_geom} entropy leads ($0.9776$ vs.\ $0.8962$ AUROC).
+Furthermore, heuristic \texttt{Visibility\_Threshold} reaches $1.0000$ on \texttt{S2\_geom} and $0.8774$ F1 on \texttt{S5\_sensor} at 35\% budget, showing that target point density is a strong baseline when occlusion is side-localized.
+On RTX~5060, neural network inference latency is \textbf{5.103 / 6.425\,ms} (p50/p95) for \vpost and \textbf{4.542 / 5.685\,ms} for \vpre at \textbf{116.02\,MB} peak GPU VRAM.
+
+\subsection{Track C (E4): Closed-Loop Factorial \& Ablations (E5)}
+\label{sec:e4_e5}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{E4 Closed-Loop Factorial Ablation ($K{\le}3$, 180 OOD Scenes, 3 Seeds).} Cached chain evaluation from reset initial scenes. \texttt{Steps/Succ} includes $+0.5$ cost when closure active-view fusion triggers ($u_t{\ge}0.22$). \texttt{S0\_train} calibrator reaches $0.9062$ OOD AUROC.}
+\label{tab:e4}
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Policy & E2E Succ. & Unnec. & Steps/Succ & S2 / S5 / S6 \\
+\midrule
+Greedy OpenLoop & .1778 $\pm$ .000 & .000 & 3.00 & .153 / .148 / .241 \\
+RuleBased Heuristic & .3556 $\pm$ .000 & .133 & 5.44 & .417 / .278 / .352 \\
+\vpre-Only & .3611 $\pm$ .014 & .000 & 3.00 & .380 / .346 / .352 \\
+\vpost-Only & .2630 $\pm$ .009 & .030 & 4.77 & .227 / .259 / .315 \\
+\vpre+\vpost NoRev & .3611 $\pm$ .014 & .024 & 3.40 & .380 / .346 / .352 \\
+Stateless Replan & .3796 $\pm$ .011 & .024 & 3.60 & .389 / .377 / .358 \\
+\midrule
+MaskOnly (No Lift) & \textbf{.4537} $\pm$ .017 & .041 & 4.05 & .477 / \textbf{.438 / .438} \\
+Rev.\ (No ActiveView) & .4500 $\pm$ .012 & .041 & 4.06 & .477 / .432 / .432 \\
+\textbf{Full \ourmethod} & .4518 $\pm$ .011 & .041 & 4.21 & \textbf{.482} / .432 / .432 \\
+\midrule
+Oracle GT Ref. & .5778 $\pm$ .000 & .000 & 3.00 & .583 / .593 / .556 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig4_e4_closedloop_and_e5.pdf}
+    \caption{\textbf{Track C (E4) Closed-Loop Factorial \& E5 Architecture Ablations.} \textbf{(a)} End-to-end success across 180 OOD scenes ($K{\le}3$, 3-seed mean $\pm$ std). \textbf{(b)} E5 component ablations on \texttt{S2\_geom} comparing \texttt{E1} Macro-F1 and \texttt{E2} Top-1 executed success.}
+    \label{fig:e4_e5}
+\end{figure*}
+
+Table~\ref{tab:e4} and Fig.~\ref{fig:e4_e5}a evaluate closed-loop episodic retries across 180 unseen OOD scenes (72 S2, 54 S5, 54 S6) using cached chain outcomes and the \texttt{S0\_train}-calibrated hierarchical verifier ($0.9062 \pm 0.0089$ zero-shot OOD AUROC, $\tau_{\text{cal}}{=}0.4152$).
+\textbf{Full \ourmethod} reaches \textbf{0.4518 $\pm$ 0.0105} end-to-end success ($0.0407$ unnecessary recovery rate), gaining $+9.07$\,pp over \vpre-only (median $+10.00$\,pp, $p{=}0.00012$), $+18.88$\,pp over \vpost-only ($p{=}2{\times}10^{-6}$), $+9.62$\,pp over RuleBased Heuristic ($p{=}0.0139$), and $+7.22$\,pp over \texttt{Stateless\_Replanning} (median $+7.78$\,pp, 95\% CI $[2.78, 13.33]$\,pp, $p{=}0.0066$).
+Gains hold on every OOD split (\texttt{G5}: S2 $+10.19$\,pp, S5 $+8.64$\,pp, S6 $+8.02$\,pp), and a separate 10-scene uncached live MuJoCo check achieves $0.70$ success at $2.03$\,s per episode (including full physics simulation and rendering).
+
+\paragraph{Mechanism Attribution (MaskOnly vs.\ Empirical Reweighting)}
+Notably, \texttt{MaskOnly\_NoCausalRev} achieves \textbf{0.4537 $\pm$ 0.0172} vs.\ \textbf{0.4518 $\pm$ 0.0105} for \texttt{Full \ourmethod} (median-seed diff $+0.56$\,pp, 95\% CI $[-1.11, +2.78]$\,pp, McNemar $p{=}1.0$; no significant difference).
+While stage-conditioned tempered Bayes reweighting ($\beta{=}0.75$) improves validation recovery on \texttt{S0\_val} ($0.6111$, matching $100\%$ of oracle, vs.\ $0.5972$ for $\beta{=}0$), on the 180 hard OOD scenes the dominant closed-loop driver is \emph{persistent exclusion of failed chains paired with source-calibrated verification}, rather than conditional transition reweighting over \texttt{MaskOnly}.
+
+\paragraph{Architecture Ablations (E5)}
+In Fig.~\ref{fig:e4_e5}b (\texttt{S2\_geom}), removing the explicit relational graph (\texttt{No\_Relational\_Graph}) lowers \texttt{E1} F1 from $0.9920$ ($0.9867$ pair) to $0.9664$ ($0.9400$ pair) and \texttt{E2} execution to $0.3704$; removing cross-surface patch vectors lowers \texttt{E2} to $0.3735$; using \texttt{TwoFrame\_Only} lowers \texttt{E2} to $0.3642$; and separating encoders lowers \texttt{E2} ($0.3766$) and \texttt{S5\_sensor} \texttt{E1} ($0.8414$ vs.\ $0.8505$).
+Mirroring our \texttt{S5\_sensor} RGB-D CNN finding, removing explicit relational graph edges increases noisy \texttt{S5\_sensor} \texttt{E1} F1 from $0.8505$ to \textbf{0.9003} ($0.7833$ pair acc), confirming that explicit 3D edge features require tighter extrinsic calibration or active wrist refinement under severe sensor jitter.

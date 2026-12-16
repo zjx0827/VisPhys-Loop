@@ -1,0 +1,21 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Post-Execution Failure Verification \& Recovery}
+Language- and VLM-based closed-loop systems such as Inner Monologue~\cite{huang2022inner}, REFLECT~\cite{liu2023reflect}, AHA~\cite{duan2024aha}, RACER~\cite{dai2024racer}, and Guardian~\cite{pacaud2025guardian} detect manipulation failures from keyframes or multi-view RGB video, typically requiring heavyweight foundation models at multi-second latency and focusing on gross drops or misses.
+Most closely related is \textbf{DiMuRe}~\cite{yi2026dimure}, which computes Euclidean residuals between object centroid displacement and end-effector displacement alongside gripper aperture to verify execution and request extra views.
+\ourmethod advances beyond centroid co-motion residuals by reasoning over multi-node segmented point patches and directed cross-surface clearances ($G_t \to G_{t+1}$) to disambiguate matched-displacement benign contacts from geometric jams and distractor-part actuation, while exposing explicit counterfactual \texttt{S5\_sensor} regimes where 2D CNNs remain competitive.
+
+\paragraph{Pre-Execution Feasibility \& Skill-Chain Planning}
+Code as Policies~\cite{liang2022cap}, VoxPoser~\cite{huang2023voxposer}, ReKep~\cite{huang2024rekep}, and SpatialVLM~\cite{chen2024spatialvlm} synthesize action code or spatial constraints step-by-step without full-chain physical feasibility lookahead.
+Affordance networks such as Where2Act~\cite{mo2021where2act}, Contact-GraspNet~\cite{sundermeyer2021contact}, and GAPartNet~\cite{geng2022gapartnet} score single-step grasp or part interactions.
+For multi-step chains, Liang~\etal~\cite{liang2022skill} learn PointNet++ preconditions per skill, STAP~\cite{agia2023stap} composes chains by multiplying per-skill feasibility estimates, VA-TAMP~\cite{chintalapudi2026vatamp} checks occupancy swept volumes under partial visibility, and Rehearse, Then Act~\cite{choi2026rehearse} rolls out programs in a synchronized digital twin.
+Rather than assuming a full physics replica~\cite{choi2026rehearse} or independent skill products~\cite{agia2023stap}, \vpre predicts conditional chain executability over a shared relational graph---explicitly exposing \texttt{S5} and \texttt{S7} regimes where compositional STAP generalizes more smoothly.
+
+\paragraph{Active Re-Observation \& Selective Prediction}
+Shape-completion and visibility-aware planners~\cite{gualtieri2021robotic,chintalapudi2026vatamp} acquire observations when point-cloud uncertainty threatens grasp or swept-space safety.
+Complementarily, \ourmethod couples selective observation sufficiency (\suffic) and calibrated temperature scaling~\cite{guo2017calibration} to decide when a wrist-camera re-observation disambiguates \texttt{P6} hidden-rail occlusions---while benchmarking directly against entropy triggers, random matched budgets, same-view waiting, and raw visible-point thresholds.
+
+\paragraph{Sim-to-Perturbation Manipulation Benchmarks}
+Recent robustness suites~\cite{zhou2025liberopro} show that open-loop policies memorize nominal trajectories and collapse under geometry or dynamics shifts.
+Our matched counterfactual suite (\texttt{P1--P6}) and 7-family hard-geometry splits (\texttt{S0--S7\_ext}) build on this spirit with strict observation isolation (\texttt{Observation} vs.\ \texttt{OfflineGroundTruth}) and multi-level anti-leakage audits.

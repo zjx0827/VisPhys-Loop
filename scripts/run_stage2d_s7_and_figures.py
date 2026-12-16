@@ -337,13 +337,13 @@ def _make_fig1_qualitative() -> None:
         (obs_h.rgb_ext, "Track B Hard Scene\n(Overhang + lip -> Detour)"),
         (obs_h.rgb_wrist, "Wrist Close-Up RGB\n(Non-privileged active view)"),
     ]
-    fig, axes = plt.subplots(2, 3, figsize=(9.2, 4.9))
+    fig, axes = plt.subplots(2, 3, figsize=(9.2, 5.4))
     for ax, (img, title) in zip(axes.flat, panels):
         ax.imshow(img)
-        ax.set_title(title, pad=4, fontweight="semibold")
+        ax.set_title(title, pad=5, fontweight="semibold")
         ax.set_xticks([])
         ax.set_yticks([])
-    fig.tight_layout(pad=0.6)
+    fig.tight_layout(pad=0.8, h_pad=1.8)
     fig.savefig(FIG_DIR / "fig1_qualitative_scenes.pdf", bbox_inches="tight")
     plt.close(fig)
 

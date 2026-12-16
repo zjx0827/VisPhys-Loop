@@ -1,7 +1,9 @@
 \begin{abstract}
-The ABSTRACT is to be in fully justified italicized text, at the top of the left-hand column, below the author and affiliation information.
-Use the word ``Abstract'' as the title, in 12-point Times, boldface type, centered relative to the column, initially capitalized.
-The abstract is to be in 10-point, single-spaced type.
-Leave two blank lines after the Abstract, then begin the main text.
-Look at previous \confName abstracts to get a feel for style and length.
+Partially observable robotic manipulation fails when vision and control misinterpret physical contact: motion controllers report \texttt{reached} during empty nudges and \texttt{blocked} during benign end-stop contacts, while local graspability checks miss downstream clearance jams inside articulated cabinets.
+We present \textbf{\ourmethod}, a geometry-grounded visual-physical verification framework anchored on a shared, non-privileged 3D relational graph encoder (\textbf{\ournet}, $116.02$\,MB peak VRAM, $\approx 5$\,ms inference) without simulator states or digital twins.
+Its primary post-action verifier \vpost encodes three-frame point-patch and cross-surface edge sequences alongside 16-D proprioception to classify five diagnostic interaction states---explicitly separating \texttt{BENIGN\_CONTACT\_PROGRESS} from displacement-matched \texttt{GEOMETRIC\_JAM}, \texttt{WRONG\_PART\_ACTUATION}, and \texttt{EMPTY\_GRASP\_OR\_SLIP}---and predicts selective \suffic abstention to trigger uncertainty-gated wrist re-observation.
+On unseen-geometry counterfactuals (\texttt{S2\_geom}), \vpost achieves \textbf{0.9920} macro-F1 and \textbf{0.9867} matched-pair accuracy (\textbf{0.9970} / \textbf{0.9923} on the strictly matched 130-pair subset; \textbf{0.9978} F1 on held-out \texttt{S7\_ext}).
+Pre-execution head \vpre reuses the same graph via chain-conditioned cross-attention to rank heterogeneous skill chains (\textbf{0.3796} Top-1 executed success on \texttt{S2\_geom}).
+In cached closed-loop evaluation across 180 unseen OOD scenes under reset-scene retries ($K{\le}3$), coupling \vpre with a source-calibrated hierarchical verifier reaches \textbf{0.4518} three-seed success (\textbf{+9.07}\,pp over \vpre-only and \textbf{+7.22}\,pp three-seed mean over stateless replanning; median-seed $+7.78$\,pp, $p{=}0.0066$).
+We also document robustness reversals under strong depth-extrinsic jitter and parity between stage-conditioned reweighting and exclusion memory.
 \end{abstract}
