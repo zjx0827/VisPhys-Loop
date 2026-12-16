@@ -243,15 +243,29 @@ def execute_skill_chain(
     # Common closure stage below cab_lip (palm top ~0.088 < 0.093 cab_lip bottom)
     close_z = z_bot + 0.050
     sim.move_to((dx_in, dy_in - 0.22, close_z), euler_xyz=(0.0, 0.0, 0.0), finger_ctrl=0.020, steps=130, skill_token="close_prep")
+    if not skip_intermediate_renders:
+        obs_seq.append(sim.observe(skill_token="close_drawer"))
+    sim.move_to(
+        (dx_in, dy_in - 0.06, close_z),
+        euler_xyz=(0.0, 0.0, 0.0),
+        finger_ctrl=0.020,
+        steps=105,
+        skill_token="close_drawer",
+        track_obj_cab_collision=True,
+    )
+    hit1 = sim.last_move_obj_cab_hit
+    if not skip_intermediate_renders:
+        obs_seq.append(sim.observe(skill_token="close_drawer"))
     sim.move_to(
         (dx_in, dy_in + 0.095, close_z),
         euler_xyz=(0.0, 0.0, 0.0),
         finger_ctrl=0.020,
-        steps=210,
+        steps=105,
         skill_token="close_drawer",
         track_obj_cab_collision=True,
     )
-    closure_hit = sim.last_move_obj_cab_hit
+    hit2 = sim.last_move_obj_cab_hit
+    closure_hit = bool(hit1 or hit2)
     if not skip_intermediate_renders:
         obs_seq.append(sim.observe(skill_token="close_drawer"))
 

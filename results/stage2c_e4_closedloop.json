@@ -1,0 +1,565 @@
+{
+  "wall_sec": 194.44,
+  "n_cal_scenes": 54,
+  "n_scenes": 180,
+  "k_max": 3,
+  "calibrator_ood_3seed": {
+    "auroc_mean": 0.9062,
+    "auroc_std": 0.0089,
+    "thr_cal_mean": 0.4152
+  },
+  "gates": {
+    "G4_vs_stateless_pp": 7.22,
+    "G4_mcnemar_p": 0.006611,
+    "G4_passed": true,
+    "G5_all_splits_positive_vs_vpre": true,
+    "G6_gain_vs_VpreOnly_pp": 9.07,
+    "G6_gain_vs_VpostOnly_pp": 18.88,
+    "G6_gain_vs_RuleBased_pp": 9.62,
+    "G6_passed": true
+  },
+  "overall_3seed": {
+    "Greedy_OpenLoop": {
+      "e2e_success": 0.1778,
+      "e2e_success_std": 0.0,
+      "recovery_success_rate": 0.0,
+      "recovery_success_rate_std": 0.0,
+      "unnecessary_recovery_rate": 0.0,
+      "unnecessary_recovery_rate_std": 0.0,
+      "failed_actions_per_ep": 0.8222,
+      "failed_actions_per_ep_std": 0.0,
+      "steps_per_success": 3.0,
+      "steps_per_success_std": 0.0
+    },
+    "RuleBased_Heuristic": {
+      "e2e_success": 0.3556,
+      "e2e_success_std": 0.0,
+      "recovery_success_rate": 0.2895,
+      "recovery_success_rate_std": 0.0,
+      "unnecessary_recovery_rate": 0.1333,
+      "unnecessary_recovery_rate_std": 0.0,
+      "failed_actions_per_ep": 1.7278,
+      "failed_actions_per_ep_std": 0.0,
+      "steps_per_success": 5.438,
+      "steps_per_success_std": 0.0
+    },
+    "Vpre_Only": {
+      "e2e_success": 0.3611,
+      "e2e_success_std": 0.0136,
+      "recovery_success_rate": 0.0,
+      "recovery_success_rate_std": 0.0,
+      "unnecessary_recovery_rate": 0.0,
+      "unnecessary_recovery_rate_std": 0.0,
+      "failed_actions_per_ep": 0.6389,
+      "failed_actions_per_ep_std": 0.0136,
+      "steps_per_success": 3.0,
+      "steps_per_success_std": 0.0
+    },
+    "Vpost_Only": {
+      "e2e_success": 0.263,
+      "e2e_success_std": 0.0094,
+      "recovery_success_rate": 0.1644,
+      "recovery_success_rate_std": 0.0057,
+      "unnecessary_recovery_rate": 0.0296,
+      "unnecessary_recovery_rate_std": 0.0026,
+      "failed_actions_per_ep": 1.7611,
+      "failed_actions_per_ep_std": 0.0276,
+      "steps_per_success": 4.7713,
+      "steps_per_success_std": 0.133
+    },
+    "Vpre_Plus_Vpost_NoRevision": {
+      "e2e_success": 0.3611,
+      "e2e_success_std": 0.0136,
+      "recovery_success_rate": 0.0,
+      "recovery_success_rate_std": 0.0,
+      "unnecessary_recovery_rate": 0.0241,
+      "unnecessary_recovery_rate_std": 0.0114,
+      "failed_actions_per_ep": 1.6018,
+      "failed_actions_per_ep_std": 0.0233,
+      "steps_per_success": 3.403,
+      "steps_per_success_std": 0.1922
+    },
+    "Stateless_Replanning": {
+      "e2e_success": 0.3796,
+      "e2e_success_std": 0.0114,
+      "recovery_success_rate": 0.0384,
+      "recovery_success_rate_std": 0.005,
+      "unnecessary_recovery_rate": 0.0241,
+      "unnecessary_recovery_rate_std": 0.0114,
+      "failed_actions_per_ep": 1.5574,
+      "failed_actions_per_ep_std": 0.0266,
+      "steps_per_success": 3.604,
+      "steps_per_success_std": 0.1608
+    },
+    "MaskOnly_NoCausalRev": {
+      "e2e_success": 0.4537,
+      "e2e_success_std": 0.0172,
+      "recovery_success_rate": 0.2154,
+      "recovery_success_rate_std": 0.0048,
+      "unnecessary_recovery_rate": 0.0407,
+      "unnecessary_recovery_rate_std": 0.0131,
+      "failed_actions_per_ep": 1.3815,
+      "failed_actions_per_ep_std": 0.0069,
+      "steps_per_success": 4.0543,
+      "steps_per_success_std": 0.0365
+    },
+    "Vpre_Vpost_Revision_NoActiveView": {
+      "e2e_success": 0.45,
+      "e2e_success_std": 0.012,
+      "recovery_success_rate": 0.2076,
+      "recovery_success_rate_std": 0.0154,
+      "unnecessary_recovery_rate": 0.0407,
+      "unnecessary_recovery_rate_std": 0.0094,
+      "failed_actions_per_ep": 1.3926,
+      "failed_actions_per_ep_std": 0.0105,
+      "steps_per_success": 4.063,
+      "steps_per_success_std": 0.0808
+    },
+    "Full_VisPhys_Loop": {
+      "e2e_success": 0.4518,
+      "e2e_success_std": 0.0105,
+      "recovery_success_rate": 0.2105,
+      "recovery_success_rate_std": 0.0174,
+      "unnecessary_recovery_rate": 0.0407,
+      "unnecessary_recovery_rate_std": 0.0094,
+      "failed_actions_per_ep": 1.3926,
+      "failed_actions_per_ep_std": 0.0105,
+      "steps_per_success": 4.2067,
+      "steps_per_success_std": 0.0864
+    },
+    "Oracle_GT_Reference": {
+      "e2e_success": 0.5778,
+      "e2e_success_std": 0.0,
+      "recovery_success_rate": 0.0,
+      "recovery_success_rate_std": 0.0,
+      "unnecessary_recovery_rate": 0.0,
+      "unnecessary_recovery_rate_std": 0.0,
+      "failed_actions_per_ep": 0.4222,
+      "failed_actions_per_ep_std": 0.0,
+      "steps_per_success": 3.0,
+      "steps_per_success_std": 0.0
+    }
+  },
+  "by_split_3seed": {
+    "S2_geom": {
+      "Greedy_OpenLoop": {
+        "e2e_success": 0.1528,
+        "e2e_success_std": 0.0,
+        "recovery_success_rate": 0.0,
+        "recovery_success_rate_std": 0.0,
+        "unnecessary_recovery_rate": 0.0,
+        "unnecessary_recovery_rate_std": 0.0,
+        "failed_actions_per_ep": 0.8472,
+        "failed_actions_per_ep_std": 0.0,
+        "steps_per_success": 3.0,
+        "steps_per_success_std": 0.0
+      },
+      "RuleBased_Heuristic": {
+        "e2e_success": 0.4167,
+        "e2e_success_std": 0.0,
+        "recovery_success_rate": 0.3721,
+        "recovery_success_rate_std": 0.0,
+        "unnecessary_recovery_rate": 0.0278,
+        "unnecessary_recovery_rate_std": 0.0,
+        "failed_actions_per_ep": 1.6111,
+        "failed_actions_per_ep_std": 0.0,
+        "steps_per_success": 5.4,
+        "steps_per_success_std": 0.0
+      },
+      "Vpre_Only": {
+        "e2e_success": 0.3796,
+        "e2e_success_std": 0.0131,
+        "recovery_success_rate": 0.0,
+        "recovery_success_rate_std": 0.0,
+        "unnecessary_recovery_rate": 0.0,
+        "unnecessary_recovery_rate_std": 0.0,
+        "failed_actions_per_ep": 0.6204,
+        "failed_actions_per_ep_std": 0.0131,
+        "steps_per_success": 3.0,
+        "steps_per_success_std": 0.0
+      },
+      "Vpost_Only": {
+        "e2e_success": 0.2268,
+        "e2e_success_std": 0.0173,
+        "recovery_success_rate": 0.1443,
+        "recovery_success_rate_std": 0.0131,
+        "unnecessary_recovery_rate": 0.0232,
+        "unnecessary_recovery_rate_std": 0.0066,
+        "failed_actions_per_ep": 1.8287,
+        "failed_actions_per_ep_std": 0.0571,
+        "steps_per_success": 5.0183,
+        "steps_per_success_std": 0.234
+      },
+      "Vpre_Plus_Vpost_NoRevision": {
+        "e2e_success": 0.3796,
+        "e2e_success_std": 0.0131,
+        "recovery_success_rate": 0.0,
+        "recovery_success_rate_std": 0.0,
+        "unnecessary_recovery_rate": 0.0232,
+        "unnecessary_recovery_rate_std": 0.0131,
+        "failed_actions_per_ep": 1.5463,
+        "failed_actions_per_ep_std": 0.0346,
+        "steps_per_success": 3.3627,
+        "steps_per_success_std": 0.1983
+      },
+      "Stateless_Replanning": {
+        "e2e_success": 0.3889,
+        "e2e_success_std": 0.0197,
+        "recovery_success_rate": 0.0202,
+        "recovery_success_rate_std": 0.0143,
+        "unnecessary_recovery_rate": 0.0232,
+        "unnecessary_recovery_rate_std": 0.0131,
+        "failed_actions_per_ep": 1.5185,
+        "failed_actions_per_ep_std": 0.0511,
+        "steps_per_success": 3.4217,
+        "steps_per_success_std": 0.2162
+      },
+      "MaskOnly_NoCausalRev": {
+        "e2e_success": 0.4768,
+        "e2e_success_std": 0.0173,
+        "recovery_success_rate": 0.2298,
+        "recovery_success_rate_std": 0.0078,
+        "unnecessary_recovery_rate": 0.0463,
+        "unnecessary_recovery_rate_std": 0.0131,
+        "failed_actions_per_ep": 1.3241,
+        "failed_actions_per_ep_std": 0.0285,
+        "steps_per_success": 4.1047,
+        "steps_per_success_std": 0.0745
+      },
+      "Vpre_Vpost_Revision_NoActiveView": {
+        "e2e_success": 0.4768,
+        "e2e_success_std": 0.0173,
+        "recovery_success_rate": 0.2298,
+        "recovery_success_rate_std": 0.0078,
+        "unnecessary_recovery_rate": 0.0463,
+        "unnecessary_recovery_rate_std": 0.0066,
+        "failed_actions_per_ep": 1.3426,
+        "failed_actions_per_ep_std": 0.0173,
+        "steps_per_success": 4.1627,
+        "steps_per_success_std": 0.0658
+      },
+      "Full_VisPhys_Loop": {
+        "e2e_success": 0.4815,
+        "e2e_success_std": 0.0173,
+        "recovery_success_rate": 0.2371,
+        "recovery_success_rate_std": 0.0157,
+        "unnecessary_recovery_rate": 0.0463,
+        "unnecessary_recovery_rate_std": 0.0066,
+        "failed_actions_per_ep": 1.3426,
+        "failed_actions_per_ep_std": 0.0173,
+        "steps_per_success": 4.2813,
+        "steps_per_success_std": 0.0626
+      },
+      "Oracle_GT_Reference": {
+        "e2e_success": 0.5833,
+        "e2e_success_std": 0.0,
+        "recovery_success_rate": 0.0,
+        "recovery_success_rate_std": 0.0,
+        "unnecessary_recovery_rate": 0.0,
+        "unnecessary_recovery_rate_std": 0.0,
+        "failed_actions_per_ep": 0.4167,
+        "failed_actions_per_ep_std": 0.0,
+        "steps_per_success": 3.0,
+        "steps_per_success_std": 0.0
+      }
+    },
+    "S5_sensor": {
+      "Greedy_OpenLoop": {
+        "e2e_success": 0.1481,
+        "e2e_success_std": 0.0,
+        "recovery_success_rate": 0.0,
+        "recovery_success_rate_std": 0.0,
+        "unnecessary_recovery_rate": 0.0,
+        "unnecessary_recovery_rate_std": 0.0,
+        "failed_actions_per_ep": 0.8519,
+        "failed_actions_per_ep_std": 0.0,
+        "steps_per_success": 3.0,
+        "steps_per_success_std": 0.0
+      },
+      "RuleBased_Heuristic": {
+        "e2e_success": 0.2778,
+        "e2e_success_std": 0.0,
+        "recovery_success_rate": 0.2308,
+        "recovery_success_rate_std": 0.0,
+        "unnecessary_recovery_rate": 0.3333,
+        "unnecessary_recovery_rate_std": 0.0,
+        "failed_actions_per_ep": 1.963,
+        "failed_actions_per_ep_std": 0.0,
+        "steps_per_success": 6.6,
+        "steps_per_success_std": 0.0
+      },
+      "Vpre_Only": {
+        "e2e_success": 0.3457,
+        "e2e_success_std": 0.0315,
+        "recovery_success_rate": 0.0,
+        "recovery_success_rate_std": 0.0,
+        "unnecessary_recovery_rate": 0.0,
+        "unnecessary_recovery_rate_std": 0.0,
+        "failed_actions_per_ep": 0.6543,
+        "failed_actions_per_ep_std": 0.0315,
+        "steps_per_success": 3.0,
+        "steps_per_success_std": 0.0
+      },
+      "Vpost_Only": {
+        "e2e_success": 0.2593,
+        "e2e_success_std": 0.0,
+        "recovery_success_rate": 0.2224,
+        "recovery_success_rate_std": 0.0067,
+        "unnecessary_recovery_rate": 0.0123,
+        "unnecessary_recovery_rate_std": 0.0174,
+        "failed_actions_per_ep": 1.5988,
+        "failed_actions_per_ep_std": 0.0174,
+        "steps_per_success": 4.7857,
+        "steps_per_success_std": 0.404
+      },
+      "Vpre_Plus_Vpost_NoRevision": {
+        "e2e_success": 0.3457,
+        "e2e_success_std": 0.0315,
+        "recovery_success_rate": 0.0,
+        "recovery_success_rate_std": 0.0,
+        "unnecessary_recovery_rate": 0.0123,
+        "unnecessary_recovery_rate_std": 0.0087,
+        "failed_actions_per_ep": 1.6296,
+        "failed_actions_per_ep_std": 0.0659,
+        "steps_per_success": 3.2287,
+        "steps_per_success_std": 0.1619
+      },
+      "Stateless_Replanning": {
+        "e2e_success": 0.3766,
+        "e2e_success_std": 0.0349,
+        "recovery_success_rate": 0.0637,
+        "recovery_success_rate_std": 0.019,
+        "unnecessary_recovery_rate": 0.0185,
+        "unnecessary_recovery_rate_std": 0.0151,
+        "failed_actions_per_ep": 1.5309,
+        "failed_actions_per_ep_std": 0.0531,
+        "steps_per_success": 3.499,
+        "steps_per_success_std": 0.1
+      },
+      "MaskOnly_NoCausalRev": {
+        "e2e_success": 0.4383,
+        "e2e_success_std": 0.0381,
+        "recovery_success_rate": 0.2148,
+        "recovery_success_rate_std": 0.032,
+        "unnecessary_recovery_rate": 0.0123,
+        "unnecessary_recovery_rate_std": 0.0087,
+        "failed_actions_per_ep": 1.4012,
+        "failed_actions_per_ep_std": 0.038,
+        "steps_per_success": 4.016,
+        "steps_per_success_std": 0.0832
+      },
+      "Vpre_Vpost_Revision_NoActiveView": {
+        "e2e_success": 0.4321,
+        "e2e_success_std": 0.0315,
+        "recovery_success_rate": 0.2015,
+        "recovery_success_rate_std": 0.0421,
+        "unnecessary_recovery_rate": 0.0123,
+        "unnecessary_recovery_rate_std": 0.0087,
+        "failed_actions_per_ep": 1.4074,
+        "failed_actions_per_ep_std": 0.0302,
+        "steps_per_success": 3.9423,
+        "steps_per_success_std": 0.2246
+      },
+      "Full_VisPhys_Loop": {
+        "e2e_success": 0.4321,
+        "e2e_success_std": 0.0315,
+        "recovery_success_rate": 0.2015,
+        "recovery_success_rate_std": 0.0421,
+        "unnecessary_recovery_rate": 0.0123,
+        "unnecessary_recovery_rate_std": 0.0087,
+        "failed_actions_per_ep": 1.4074,
+        "failed_actions_per_ep_std": 0.0302,
+        "steps_per_success": 4.122,
+        "steps_per_success_std": 0.2337
+      },
+      "Oracle_GT_Reference": {
+        "e2e_success": 0.5926,
+        "e2e_success_std": 0.0,
+        "recovery_success_rate": 0.0,
+        "recovery_success_rate_std": 0.0,
+        "unnecessary_recovery_rate": 0.0,
+        "unnecessary_recovery_rate_std": 0.0,
+        "failed_actions_per_ep": 0.4074,
+        "failed_actions_per_ep_std": 0.0,
+        "steps_per_success": 3.0,
+        "steps_per_success_std": 0.0
+      }
+    },
+    "S6_dyn": {
+      "Greedy_OpenLoop": {
+        "e2e_success": 0.2407,
+        "e2e_success_std": 0.0,
+        "recovery_success_rate": 0.0,
+        "recovery_success_rate_std": 0.0,
+        "unnecessary_recovery_rate": 0.0,
+        "unnecessary_recovery_rate_std": 0.0,
+        "failed_actions_per_ep": 0.7593,
+        "failed_actions_per_ep_std": 0.0,
+        "steps_per_success": 3.0,
+        "steps_per_success_std": 0.0
+      },
+      "RuleBased_Heuristic": {
+        "e2e_success": 0.3519,
+        "e2e_success_std": 0.0,
+        "recovery_success_rate": 0.25,
+        "recovery_success_rate_std": 0.0,
+        "unnecessary_recovery_rate": 0.0741,
+        "unnecessary_recovery_rate_std": 0.0,
+        "failed_actions_per_ep": 1.6481,
+        "failed_actions_per_ep_std": 0.0,
+        "steps_per_success": 4.579,
+        "steps_per_success_std": 0.0
+      },
+      "Vpre_Only": {
+        "e2e_success": 0.3519,
+        "e2e_success_std": 0.0,
+        "recovery_success_rate": 0.0,
+        "recovery_success_rate_std": 0.0,
+        "unnecessary_recovery_rate": 0.0,
+        "unnecessary_recovery_rate_std": 0.0,
+        "failed_actions_per_ep": 0.6481,
+        "failed_actions_per_ep_std": 0.0,
+        "steps_per_success": 3.0,
+        "steps_per_success_std": 0.0
+      },
+      "Vpost_Only": {
+        "e2e_success": 0.3148,
+        "e2e_success_std": 0.0262,
+        "recovery_success_rate": 0.1392,
+        "recovery_success_rate_std": 0.0228,
+        "unnecessary_recovery_rate": 0.0556,
+        "unnecessary_recovery_rate_std": 0.0,
+        "failed_actions_per_ep": 1.8334,
+        "failed_actions_per_ep_std": 0.0262,
+        "steps_per_success": 4.5063,
+        "steps_per_success_std": 0.2748
+      },
+      "Vpre_Plus_Vpost_NoRevision": {
+        "e2e_success": 0.3519,
+        "e2e_success_std": 0.0,
+        "recovery_success_rate": 0.0,
+        "recovery_success_rate_std": 0.0,
+        "unnecessary_recovery_rate": 0.037,
+        "unnecessary_recovery_rate_std": 0.0151,
+        "failed_actions_per_ep": 1.6481,
+        "failed_actions_per_ep_std": 0.0,
+        "steps_per_success": 3.6317,
+        "steps_per_success_std": 0.2576
+      },
+      "Stateless_Replanning": {
+        "e2e_success": 0.3581,
+        "e2e_success_std": 0.0087,
+        "recovery_success_rate": 0.0123,
+        "recovery_success_rate_std": 0.0174,
+        "unnecessary_recovery_rate": 0.0432,
+        "unnecessary_recovery_rate_std": 0.0175,
+        "failed_actions_per_ep": 1.6234,
+        "failed_actions_per_ep_std": 0.0174,
+        "steps_per_success": 3.716,
+        "steps_per_success_std": 0.3657
+      },
+      "MaskOnly_NoCausalRev": {
+        "e2e_success": 0.4382,
+        "e2e_success_std": 0.0087,
+        "recovery_success_rate": 0.1975,
+        "recovery_success_rate_std": 0.0174,
+        "unnecessary_recovery_rate": 0.0617,
+        "unnecessary_recovery_rate_std": 0.0175,
+        "failed_actions_per_ep": 1.4383,
+        "failed_actions_per_ep_std": 0.0231,
+        "steps_per_success": 4.0143,
+        "steps_per_success_std": 0.1041
+      },
+      "Vpre_Vpost_Revision_NoActiveView": {
+        "e2e_success": 0.4321,
+        "e2e_success_std": 0.0087,
+        "recovery_success_rate": 0.1852,
+        "recovery_success_rate_std": 0.0303,
+        "unnecessary_recovery_rate": 0.0617,
+        "unnecessary_recovery_rate_std": 0.0175,
+        "failed_actions_per_ep": 1.4445,
+        "failed_actions_per_ep_std": 0.0262,
+        "steps_per_success": 4.0273,
+        "steps_per_success_std": 0.1739
+      },
+      "Full_VisPhys_Loop": {
+        "e2e_success": 0.4321,
+        "e2e_success_std": 0.0087,
+        "recovery_success_rate": 0.1852,
+        "recovery_success_rate_std": 0.0303,
+        "unnecessary_recovery_rate": 0.0617,
+        "unnecessary_recovery_rate_std": 0.0175,
+        "failed_actions_per_ep": 1.4445,
+        "failed_actions_per_ep_std": 0.0262,
+        "steps_per_success": 4.1693,
+        "steps_per_success_std": 0.1816
+      },
+      "Oracle_GT_Reference": {
+        "e2e_success": 0.5556,
+        "e2e_success_std": 0.0,
+        "recovery_success_rate": 0.0,
+        "recovery_success_rate_std": 0.0,
+        "unnecessary_recovery_rate": 0.0,
+        "unnecessary_recovery_rate_std": 0.0,
+        "failed_actions_per_ep": 0.4444,
+        "failed_actions_per_ep_std": 0.0,
+        "steps_per_success": 3.0,
+        "steps_per_success_std": 0.0
+      }
+    }
+  },
+  "paired_stats_median_seed": {
+    "vs_Stateless_Replanning": {
+      "e2e_bootstrap_95ci": {
+        "mean_diff": 0.0778,
+        "ci_low": 0.0278,
+        "ci_high": 0.1333
+      },
+      "mcnemar_p": 0.006611
+    },
+    "vs_MaskOnly_NoCausalRev": {
+      "e2e_bootstrap_95ci": {
+        "mean_diff": 0.0056,
+        "ci_low": -0.0111,
+        "ci_high": 0.0278
+      },
+      "mcnemar_p": 1.0
+    },
+    "vs_Vpre_Only": {
+      "e2e_bootstrap_95ci": {
+        "mean_diff": 0.1,
+        "ci_low": 0.0556,
+        "ci_high": 0.15
+      },
+      "mcnemar_p": 0.000121
+    },
+    "vs_Vpost_Only": {
+      "e2e_bootstrap_95ci": {
+        "mean_diff": 0.1944,
+        "ci_low": 0.1167,
+        "ci_high": 0.2722
+      },
+      "mcnemar_p": 2e-06
+    },
+    "vs_RuleBased_Heuristic": {
+      "e2e_bootstrap_95ci": {
+        "mean_diff": 0.0889,
+        "ci_low": 0.0222,
+        "ci_high": 0.1556
+      },
+      "mcnemar_p": 0.013853
+    },
+    "vs_Greedy_OpenLoop": {
+      "e2e_bootstrap_95ci": {
+        "mean_diff": 0.2667,
+        "ci_low": 0.1833,
+        "ci_high": 0.35
+      },
+      "mcnemar_p": 0.0
+    }
+  },
+  "live_uncached_10scene_check": {
+    "success_rate": 0.7,
+    "sec_per_episode": 2.03
+  }
+}
